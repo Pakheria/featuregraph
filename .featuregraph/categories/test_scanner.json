@@ -10,8 +10,8 @@
       {
         "file": "tests/test_scanner.py",
         "lines": [
-          11,
-          19
+          8,
+          16
         ],
         "symbol": "test_graph_dependencies",
         "symbol_id": "test_graph_dependencies",
@@ -30,8 +30,8 @@
       {
         "file": "tests/test_scanner.py",
         "lines": [
-          22,
-          25
+          19,
+          22
         ],
         "symbol": "test_orphan_detection",
         "symbol_id": "test_orphan_detection",
@@ -49,8 +49,8 @@
       {
         "file": "tests/test_scanner.py",
         "lines": [
-          28,
-          47
+          25,
+          44
         ],
         "symbol": "test_same_id_across_files_warns_and_merges",
         "symbol_id": "test_same_id_across_files_warns_and_merges",

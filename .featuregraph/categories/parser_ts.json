@@ -9,8 +9,8 @@
       {
         "file": "featuregraph/core/parser_ts.py",
         "lines": [
-          174,
-          235
+          196,
+          266
         ],
         "symbol": "TypeScriptFeatureParser",
         "symbol_id": "TypeScriptFeatureParser",
@@ -28,8 +28,8 @@
       {
         "file": "featuregraph/core/parser_ts.py",
         "lines": [
-          179,
-          235
+          201,
+          266
         ],
         "symbol": "parse_file",
         "symbol_id": "featuregraph.core.parser_ts.parse_file",

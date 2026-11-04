@@ -9,8 +9,8 @@
       {
         "file": "featuregraph/core/parser_py.py",
         "lines": [
-          12,
-          120
+          88,
+          199
         ],
         "symbol": "PythonFeatureParser",
         "symbol_id": "PythonFeatureParser",
@@ -28,8 +28,8 @@
       {
         "file": "featuregraph/core/parser_py.py",
         "lines": [
-          17,
-          120
+          93,
+          199
         ],
         "symbol": "parse_file",
         "symbol_id": "featuregraph.core.parser_py.parse_file",

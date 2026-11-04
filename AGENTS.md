@@ -13,6 +13,6 @@
 ## Project Conventions
 
 - Tests: `python -m pytest -q`; lint: `ruff check featuregraph`.
-- Keep `@feature` tags on public behavior; untagged `.js` files get auto `CJS-...` coverage and symbol-less files get `FILE-...` coverage.
+- Keep `@feature` tags on public behavior; untagged `.js` files get auto `CJS-...` coverage, untagged Django `models.py`/`settings.py` files get `MODEL-...`/`CONFIG-...` coverage, and symbol-less files get `FILE-...` coverage.
 - Regenerate and commit `.featuregraph/` after changing tagged source.
 - Do not qualify `CJS-...`/`FILE-...` entries for dependency inference; they are coverage entries, not call-graph nodes.

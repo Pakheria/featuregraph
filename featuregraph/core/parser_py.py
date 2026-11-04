@@ -8,6 +8,82 @@ from . import lexmask
 FEATURE_TAG_REGEX = re.compile(r"@feature\s+\[([A-Za-z0-9_\-]+)\](?:\s+(.*))?", re.IGNORECASE)
 DEPENDS_TAG_REGEX = re.compile(r"@depends(?:_on)?\s+\[([A-Za-z0-9_\-,\s]+)\]", re.IGNORECASE)
 
+# Django model bases. Used only for untagged files: a class outside models.py
+# still becomes a MODEL feature when its base names a Django model/mixin.
+MODEL_BASE_REGEX = re.compile(
+    r"\b(?:models\.)?(?:Model|AbstractUser|AbstractBaseUser|TenantMixin|DomainMixin|PermissionsMixin)\b"
+)
+SETTING_NAME_REGEX = re.compile(r"^[A-Z][A-Z0-9_]*$")
+
+
+def _model_bases(node: ast.ClassDef) -> str:
+    try:
+        return " ".join(ast.unparse(base) for base in node.bases)
+    except Exception:
+        return ""
+
+
+def _auto_model_items(file_path: Path, tree: ast.Module) -> List[Dict[str, Any]]:
+    """Top-level model classes in an untagged models module (or with a Django base)."""
+    items: List[Dict[str, Any]] = []
+    models_module = file_path.name == "models.py" or "models" in file_path.parts[:-1]
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        if not models_module and not MODEL_BASE_REGEX.search(_model_bases(node)):
+            continue
+        docstring = ast.get_docstring(node) or ""
+        items.append({
+            "feature_id": "",
+            "name": docstring.split("\n")[0] if docstring else f"{node.name} model",
+            "symbol": node.name,
+            "qualname": node.name,
+            "type": "model",
+            "start_line": node.lineno,
+            "end_line": node.end_lineno,
+            "depends_on": [],
+            "file": str(file_path),
+            "auto": True,
+        })
+    return items
+
+
+def _auto_config_items(file_path: Path, tree: ast.Module) -> List[Dict[str, Any]]:
+    """Top-level UPPER_CASE assignments in an untagged Django settings module."""
+    items: List[Dict[str, Any]] = []
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            targets = [node.target.id]
+        else:
+            continue
+        for name in targets:
+            if not SETTING_NAME_REGEX.match(name):
+                continue
+            items.append({
+                "feature_id": "",
+                "name": f"Setting {name}",
+                "symbol": name,
+                "qualname": name,
+                "type": "config",
+                "start_line": node.lineno,
+                "end_line": node.end_lineno,
+                "depends_on": [],
+                "file": str(file_path),
+                "auto": True,
+            })
+    return items
+
+
+def _auto_python_items(file_path: Path, tree: ast.Module) -> List[Dict[str, Any]]:
+    if file_path.name == "models.py" or "models" in file_path.parts[:-1]:
+        return _auto_model_items(file_path, tree)
+    if file_path.name == "settings.py":
+        return _auto_config_items(file_path, tree)
+    return _auto_model_items(file_path, tree)
+
+
 # @feature [PARSER_PY-01] Python feature parser
 class PythonFeatureParser:
     """Parses Python source code with AST to extract feature tags, routes, classes, and exact line spans."""
@@ -113,6 +189,9 @@ class PythonFeatureParser:
                                 "file": str(file_path)
                             })
                             break
+
+            if not results:
+                results.extend(_auto_python_items(file_path, tree))
 
         except (SyntaxError, UnicodeDecodeError, ValueError, OSError):
             pass

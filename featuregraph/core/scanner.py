@@ -37,9 +37,16 @@ def _category_for(rel_path: Path) -> str:
 
 
 def _auto_feature_id(rel_path: Path, item: dict) -> str:
-    path = _id_slug(rel_path.with_suffix("").as_posix())
+    kind = item.get("type")
+    if kind == "file":
+        return f"FILE-{_id_slug(rel_path.as_posix())}"
+    stem = rel_path.with_suffix("")
+    if kind in ("model", "config") and stem.name in ("models", "settings") and len(stem.parts) > 1:
+        stem = Path(*stem.parts[:-1])
+    path = _id_slug(stem.as_posix())
     symbol = _id_slug(str(item.get("symbol") or rel_path.stem))
-    return f"CJS-{path}-{symbol}" if item.get("type") != "file" else f"FILE-{_id_slug(rel_path.as_posix())}"
+    prefix = {"model": "MODEL", "config": "CONFIG"}.get(kind, "CJS")
+    return f"{prefix}-{path}-{symbol}"
 
 
 def _file_level_item(path: Path, rel_path: Path) -> dict:

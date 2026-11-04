@@ -55,7 +55,7 @@
         "file": "tests/test_cjs_coverage.py",
         "lines": [
           1,
-          116
+          141
         ],
         "symbol": "test_cjs_coverage.py",
         "symbol_id": "test_cjs_coverage_py",
@@ -71,7 +71,7 @@
         "file": "tests/test_cli_json.py",
         "lines": [
           1,
-          51
+          65
         ],
         "symbol": "test_cli_json.py",
         "symbol_id": "test_cli_json_py",
@@ -119,7 +119,7 @@
         "file": "tests/test_git_hook.py",
         "lines": [
           1,
-          71
+          101
         ],
         "symbol": "test_git_hook.py",
         "symbol_id": "test_git_hook_py",
@@ -135,7 +135,7 @@
         "file": "tests/test_ignored_files.py",
         "lines": [
           1,
-          50
+          70
         ],
         "symbol": "test_ignored_files.py",
         "symbol_id": "test_ignored_files_py",
@@ -167,10 +167,26 @@
         "file": "tests/test_parser_generic.py",
         "lines": [
           1,
-          70
+          69
         ],
         "symbol": "test_parser_generic.py",
         "symbol_id": "test_parser_generic_py",
+        "type": "file"
+      }
+    ]
+  },
+  "FILE-TESTS-TEST-PARSER-TS-PY": {
+    "name": "File tests/test_parser_ts.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_parser_ts.py",
+        "lines": [
+          1,
+          43
+        ],
+        "symbol": "test_parser_ts.py",
+        "symbol_id": "test_parser_ts_py",
         "type": "file"
       }
     ]
@@ -187,6 +203,22 @@
         ],
         "symbol": "test_phantom_tags.py",
         "symbol_id": "test_phantom_tags_py",
+        "type": "file"
+      }
+    ]
+  },
+  "FILE-TESTS-TEST-PYTHON-COVERAGE-PY": {
+    "name": "File tests/test_python_coverage.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_python_coverage.py",
+        "lines": [
+          1,
+          128
+        ],
+        "symbol": "test_python_coverage.py",
+        "symbol_id": "test_python_coverage_py",
         "type": "file"
       }
     ]

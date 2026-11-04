@@ -2,13 +2,13 @@
   "_meta": {
     "generator": "featuregraph",
     "version": "0.1.0",
-    "total_features": 50,
-    "tree_hash": "6b0c501e5569fc1ca2f7d34322944c2a08d42c237366a411018595e52018cc11",
+    "total_features": 52,
+    "tree_hash": "3650a9d690a42ef46ea87fed207f3e7fca954c85d4e8bd0870b2cdbe5319691d",
     "status": "partial",
-    "total_files": 29,
-    "indexed_files": 29,
+    "total_files": 31,
+    "indexed_files": 31,
     "unindexed_files": 0,
-    "file_level_files": 15,
+    "file_level_files": 17,
     "instruction": "Inspect [locations] for exact #Lstart-Lend before reading source code. Check [depends_on] to preserve cross-cutting invariants."
   },
   "features": {
@@ -50,8 +50,8 @@
         {
           "file": "featuregraph/cli.py",
           "lines": [
-            55,
-            427
+            57,
+            446
           ],
           "symbol": "main",
           "symbol_id": "main",
@@ -351,8 +351,8 @@
         {
           "file": "featuregraph/core/parser_py.py",
           "lines": [
-            12,
-            120
+            88,
+            199
           ],
           "symbol": "PythonFeatureParser",
           "symbol_id": "PythonFeatureParser",
@@ -370,8 +370,8 @@
         {
           "file": "featuregraph/core/parser_py.py",
           "lines": [
-            17,
-            120
+            93,
+            199
           ],
           "symbol": "parse_file",
           "symbol_id": "featuregraph.core.parser_py.parse_file",
@@ -389,8 +389,8 @@
         {
           "file": "featuregraph/core/parser_ts.py",
           "lines": [
-            174,
-            235
+            196,
+            266
           ],
           "symbol": "TypeScriptFeatureParser",
           "symbol_id": "TypeScriptFeatureParser",
@@ -408,8 +408,8 @@
         {
           "file": "featuregraph/core/parser_ts.py",
           "lines": [
-            179,
-            235
+            201,
+            266
           ],
           "symbol": "parse_file",
           "symbol_id": "featuregraph.core.parser_ts.parse_file",
@@ -439,8 +439,8 @@
         {
           "file": "featuregraph/core/scanner.py",
           "lines": [
-            65,
-            274
+            118,
+            338
           ],
           "symbol": "WorkspaceScanner",
           "symbol_id": "WorkspaceScanner",
@@ -457,8 +457,8 @@
         {
           "file": "featuregraph/core/scanner.py",
           "lines": [
-            74,
-            84
+            127,
+            137
           ],
           "symbol": "detect_subprojects",
           "symbol_id": "detect_subprojects",
@@ -487,8 +487,8 @@
         {
           "file": "featuregraph/core/scanner.py",
           "lines": [
-            163,
-            264
+            227,
+            328
           ],
           "symbol": "scan",
           "symbol_id": "scan",
@@ -631,8 +631,8 @@
         {
           "file": "featuregraph/hooks/git_hook.py",
           "lines": [
-            41,
-            70
+            44,
+            80
           ],
           "symbol": "GitHookManager",
           "symbol_id": "GitHookManager",
@@ -649,8 +649,8 @@
         {
           "file": "featuregraph/hooks/git_hook.py",
           "lines": [
-            46,
-            58
+            49,
+            68
           ],
           "symbol": "install",
           "symbol_id": "install",
@@ -667,8 +667,8 @@
         {
           "file": "featuregraph/hooks/git_hook.py",
           "lines": [
-            62,
-            70
+            72,
+            80
           ],
           "symbol": "uninstall",
           "symbol_id": "uninstall",
@@ -734,7 +734,7 @@
           "file": "tests/test_cjs_coverage.py",
           "lines": [
             1,
-            116
+            141
           ],
           "symbol": "test_cjs_coverage.py",
           "symbol_id": "test_cjs_coverage_py",
@@ -750,7 +750,7 @@
           "file": "tests/test_cli_json.py",
           "lines": [
             1,
-            51
+            65
           ],
           "symbol": "test_cli_json.py",
           "symbol_id": "test_cli_json_py",
@@ -798,7 +798,7 @@
           "file": "tests/test_git_hook.py",
           "lines": [
             1,
-            71
+            101
           ],
           "symbol": "test_git_hook.py",
           "symbol_id": "test_git_hook_py",
@@ -814,7 +814,7 @@
           "file": "tests/test_ignored_files.py",
           "lines": [
             1,
-            50
+            70
           ],
           "symbol": "test_ignored_files.py",
           "symbol_id": "test_ignored_files_py",
@@ -846,10 +846,26 @@
           "file": "tests/test_parser_generic.py",
           "lines": [
             1,
-            70
+            69
           ],
           "symbol": "test_parser_generic.py",
           "symbol_id": "test_parser_generic_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-PARSER-TS-PY": {
+      "name": "File tests/test_parser_ts.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_parser_ts.py",
+          "lines": [
+            1,
+            43
+          ],
+          "symbol": "test_parser_ts.py",
+          "symbol_id": "test_parser_ts_py",
           "type": "file"
         }
       ]
@@ -870,6 +886,22 @@
         }
       ]
     },
+    "FILE-TESTS-TEST-PYTHON-COVERAGE-PY": {
+      "name": "File tests/test_python_coverage.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_python_coverage.py",
+          "lines": [
+            1,
+            128
+          ],
+          "symbol": "test_python_coverage.py",
+          "symbol_id": "test_python_coverage_py",
+          "type": "file"
+        }
+      ]
+    },
     "TEST_SCANNER-01": {
       "name": "Test graph dependencies",
       "depends_on": [
@@ -881,8 +913,8 @@
         {
           "file": "tests/test_scanner.py",
           "lines": [
-            11,
-            19
+            8,
+            16
           ],
           "symbol": "test_graph_dependencies",
           "symbol_id": "test_graph_dependencies",
@@ -901,8 +933,8 @@
         {
           "file": "tests/test_scanner.py",
           "lines": [
-            22,
-            25
+            19,
+            22
           ],
           "symbol": "test_orphan_detection",
           "symbol_id": "test_orphan_detection",
@@ -920,8 +952,8 @@
         {
           "file": "tests/test_scanner.py",
           "lines": [
-            28,
-            47
+            25,
+            44
           ],
           "symbol": "test_same_id_across_files_warns_and_merges",
           "symbol_id": "test_same_id_across_files_warns_and_merges",
