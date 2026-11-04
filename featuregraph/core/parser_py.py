@@ -5,8 +5,7 @@ from typing import Dict, List, Any
 
 from . import lexmask
 
-FEATURE_TAG_REGEX = re.compile(r"@feature\s+\[([A-Za-z0-9_\-]+)\](?:\s+(.*))?", re.IGNORECASE)
-DEPENDS_TAG_REGEX = re.compile(r"@depends(?:_on)?\s+\[([A-Za-z0-9_\-,\s]+)\]", re.IGNORECASE)
+from .tags import FEATURE_TAG_REGEX, DEPENDS_TAG_REGEX
 
 # Django model bases. Used only for untagged files: a class outside models.py
 # still becomes a MODEL feature when its base names a Django model/mixin.

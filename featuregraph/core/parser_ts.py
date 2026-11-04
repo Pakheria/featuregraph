@@ -4,8 +4,7 @@ from typing import Dict, List, Any
 
 from . import lexmask
 
-FEATURE_TAG_REGEX = re.compile(r"@feature\s+\[([A-Za-z0-9_\-]+)\](?:\s+(.*))?", re.IGNORECASE)
-DEPENDS_TAG_REGEX = re.compile(r"@depends(?:_on)?\s+\[([A-Za-z0-9_\-,\s]+)\]", re.IGNORECASE)
+from .tags import FEATURE_TAG_REGEX, DEPENDS_TAG_REGEX
 # Tags are only honoured on comment lines; the comment mask rejects string/template text
 COMMENT_LINE_REGEX = re.compile(r"^[ \t]*(?://|/\*|\*|#)")
 COMPONENT_EXPORT_REGEX = re.compile(r"export\s+(?:default\s+)?(?:const|function|class)\s+([A-Za-z0-9_]+)", re.MULTILINE)

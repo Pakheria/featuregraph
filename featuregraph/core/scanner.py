@@ -29,6 +29,17 @@ def _id_slug(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-").upper()
 
 
+def _parse_file(path: Path):
+    """Dispatch to the right parser for *path* (single chokepoint for parser selection)."""
+    if path.suffix == ".py":
+        return PythonFeatureParser.parse_file(path)
+    if path.suffix in (".ts", ".tsx", ".js", ".jsx"):
+        return TypeScriptFeatureParser.parse_file(path)
+    if GenericFeatureParser.is_supported(path):
+        return GenericFeatureParser.parse_file(path)
+    return []
+
+
 def _category_for(rel_path: Path) -> str:
     parts = list(rel_path.parts)
     dirs = [p for p in parts[:-1] if p.lower() not in _CATEGORY_SKIP]
@@ -238,12 +249,7 @@ class WorkspaceScanner:
             total_files += 1
             hasher.update(f"{rel_path.as_posix()}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
 
-            if path.suffix == ".py":
-                parsed = PythonFeatureParser.parse_file(path)
-            elif path.suffix in [".ts", ".tsx", ".js", ".jsx"]:
-                parsed = TypeScriptFeatureParser.parse_file(path)
-            else:
-                parsed = GenericFeatureParser.parse_file(path)
+            parsed = _parse_file(path)
 
             if parsed:
                 for item in parsed:
