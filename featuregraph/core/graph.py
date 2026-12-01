@@ -15,6 +15,8 @@ class FeatureGraph:
         self.nodes: dict[str, dict[str, Any]] = {}
         self.edges: dict[str, set[str]] = {} # node -> set(dependencies)
         self.reverse_edges: dict[str, set[str]] = {} # node -> set(dependents)
+        # Reused IDs merged across locations: the warning is not lost after printing.
+        self.duplicate_ids: list[dict[str, Any]] = []
 
     # @feature [GRAPH-02] Add feature
     def add_feature(self, feature_id: str, data: dict[str, Any]):
@@ -30,13 +32,20 @@ class FeatureGraph:
             existing_locs = self.nodes[feat_id].get("locations", [])
             new_locs = data.get("locations", [])
             existing_keys = {_loc_key(loc) for loc in existing_locs}
-            for loc in new_locs:
-                if _loc_key(loc) not in existing_keys:
-                    print(
-                        f"⚠ Feature ID [{feat_id}] defined in multiple locations — merging: "
-                        f"{loc.get('file')} (symbol: {loc.get('symbol')})",
-                        file=sys.stderr,
-                    )
+            added = [loc for loc in new_locs if _loc_key(loc) not in existing_keys]
+            for loc in added:
+                print(
+                    f"⚠ Feature ID [{feat_id}] defined in multiple locations — merging: "
+                    f"{loc.get('file')} (symbol: {loc.get('symbol')})",
+                    file=sys.stderr,
+                )
+            if added:
+                files = sorted({
+                    str(loc.get("file"))
+                    for loc in existing_locs + added
+                    if loc.get("file")
+                })
+                self.duplicate_ids.append({"feature_id": feat_id, "files": files})
             self.nodes[feat_id]["locations"] = existing_locs + new_locs
             if not self.nodes[feat_id].get("name") and data.get("name"):
                 self.nodes[feat_id]["name"] = data.get("name")
@@ -48,6 +57,25 @@ class FeatureGraph:
                 if dep_clean not in self.reverse_edges:
                     self.reverse_edges[dep_clean] = set()
                 self.reverse_edges[dep_clean].add(feat_id)
+
+    # @feature [GRAPH-05] Find dependency cycles
+    def find_cycles(self) -> list[list[str]]:
+        """Deterministic simple cycles as closed chains, e.g. ["A", "B", "A"]."""
+        nodes = sorted(self.nodes)
+        rank = {node: i for i, node in enumerate(nodes)}
+        cycles: set[tuple[str, ...]] = set()
+        for start in nodes:
+            stack: list[tuple[str, list[str]]] = [(start, [start])]
+            while stack:
+                node, path = stack.pop()
+                for dep in sorted(self.edges.get(node, ())):
+                    if dep not in rank or rank[dep] < rank[start]:
+                        continue
+                    if dep == start:
+                        cycles.add(tuple(path + [start]))
+                    elif dep not in path:
+                        stack.append((dep, path + [dep]))
+        return [list(cycle) for cycle in sorted(cycles)]
 
     # @feature [GRAPH-03] Get orphans
     def get_orphans(self) -> list[str]:

@@ -75,7 +75,7 @@ def _auto_feature_id(rel_path: Path, item: dict) -> str:
         stem = Path(*stem.parts[:-1])
     path = _id_slug(stem.as_posix())
     symbol = _id_slug(str(item.get("symbol") or rel_path.stem))
-    prefix = {"model": "MODEL", "config": "CONFIG"}.get(kind, "CJS")
+    prefix = item.get("prefix") or {"model": "MODEL", "config": "CONFIG"}.get(kind, "CJS")
     return f"{prefix}-{path}-{symbol}"
 
 
@@ -152,6 +152,10 @@ class WorkspaceScanner:
         self.root_dir = root_dir
         self.ignore_patterns = set(DEFAULT_IGNORE)
         self._load_ignore_file()
+        # Filled by scan(); scan_meta() reads them without rescanning.
+        self.cycles: list[list[str]] = []
+        self.duplicate_ids: list[dict[str, Any]] = []
+        self.unresolved_depends: list[tuple[str, str]] = []
 
     # @feature [SCANNER-02] Detect subprojects
     def detect_subprojects(self) -> list[str]:
@@ -327,8 +331,10 @@ class WorkspaceScanner:
 
         # Pass 2: Infer cross-feature dependencies & populate graph
         assign_symbol_ids(all_features)
+        # Auto-indexed models/functions still own their symbols, so real callers wire
+        # edges; FILE-* items are whole-file coverage, not call-graph nodes.
         resolver.register_feature_symbols(
-            [item for item in all_features if not item.get("auto")], assign=False
+            [item for item in all_features if item.get("type") != "file"], assign=False
         )
 
         for path, rel_path, parsed in scanned_files:
@@ -375,6 +381,11 @@ class WorkspaceScanner:
                 file=sys.stderr,
             )
 
+        # Diagnostics survive the scan so scan_meta() can report them.
+        self.cycles = graph.find_cycles()
+        self.duplicate_ids = list(graph.duplicate_ids)
+        self.unresolved_depends = unresolved
+
         # B4: truthful manifest fields; empty wins regardless of file counts.
         self.tree_hash_value = self.tree_hash()
         self.total_files = total_files
@@ -389,7 +400,7 @@ class WorkspaceScanner:
         return graph
 
     def scan_meta(self) -> dict:
-        return {
+        meta = {
             "tree_hash": self.tree_hash_value,
             "status": self.status,
             "total_files": self.total_files,
@@ -397,5 +408,15 @@ class WorkspaceScanner:
             "unindexed_files": len(self.unindexed),
             "unparsed_syntax_errors": len(self.unparsed_syntax_errors),
             "file_level_files": len(self.file_level),
+            "cycles": len(self.cycles),
+            "duplicate_ids": len(self.duplicate_ids),
+            "unresolved_depends": len(self.unresolved_depends),
         }
+        if self.cycles or self.duplicate_ids or self.unresolved_depends:
+            meta["diagnostics"] = {
+                "cycles": self.cycles,
+                "duplicate_ids": self.duplicate_ids,
+                "unresolved_depends": [list(pair) for pair in self.unresolved_depends],
+            }
+        return meta
 

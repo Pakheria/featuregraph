@@ -16,6 +16,9 @@ C_STYLE_DECL_REGEX = re.compile(
     re.IGNORECASE
 )
 
+# Go receiver methods: func (s *Server) Handle(...) -> Handle
+GO_RECEIVER_REGEX = re.compile(r"^\s*func\s+\([^)]*\)\s*([A-Za-z0-9_]+)")
+
 # Route patterns across frameworks
 GENERIC_ROUTE_REGEX = re.compile(
     r"(?:@(?:Get|Post|Put|Delete|Patch|Request)Mapping|"
@@ -67,6 +70,11 @@ class GenericFeatureParser:
         return file_path.suffix.lower() in SUPPORTED_EXTENSIONS
 
     @staticmethod
+    def _decl_match(code_line: str):
+        """Go receiver methods first, then the generic C-family declaration pattern."""
+        return GO_RECEIVER_REGEX.search(code_line) or C_STYLE_DECL_REGEX.search(code_line)
+
+    @staticmethod
     def parse_file(file_path: Path) -> list[dict[str, Any]]:
         if not file_path.exists() or not file_path.is_file():
             return []
@@ -103,11 +111,13 @@ class GenericFeatureParser:
                     start_line = idx
                     end_line = idx + 15
                     for forward_i in range(idx - 1, min(len(lines), idx + 3)):
-                        decl_match = C_STYLE_DECL_REGEX.search(code_lines[forward_i])
+                        decl_match = GenericFeatureParser._decl_match(code_lines[forward_i])
                         if decl_match:
                             symbol_name = decl_match.group(1)
                             start_line = forward_i + 1
-                            end_line = GenericFeatureParser._find_block_end(lines, forward_i, lang)
+                            end_line = GenericFeatureParser._find_block_end(
+                                lines, forward_i, lang, code_lines
+                            )
                             break
                     if symbol_name:
                         results.append({
@@ -139,7 +149,7 @@ class GenericFeatureParser:
             end_line = min(idx + 25, len(lines))
 
             for forward_i in range(idx, min(len(lines), idx + 6)):
-                decl_match = C_STYLE_DECL_REGEX.search(code_lines[forward_i])
+                decl_match = GenericFeatureParser._decl_match(code_lines[forward_i])
                 if decl_match:
                     symbol_name = decl_match.group(1)
                     decl_line_str = code_lines[forward_i].lower()
@@ -148,7 +158,9 @@ class GenericFeatureParser:
                     else:
                         symbol_type = "function"
                     start_line = forward_i + 1
-                    end_line = GenericFeatureParser._find_block_end(lines, forward_i, lang)
+                    end_line = GenericFeatureParser._find_block_end(
+                        lines, forward_i, lang, code_lines
+                    )
                     break
 
             results.append({
@@ -165,19 +177,26 @@ class GenericFeatureParser:
         return results
 
     @staticmethod
-    def _find_block_end(lines: list[str], start_idx: int, lang: str) -> int:
-        """Finds the ending line number (1-indexed) of a block."""
+    def _find_block_end(
+        lines: list[str], start_idx: int, lang: str, code_lines: list[str] | None = None
+    ) -> int:
+        """Finds the ending line number (1-indexed) of a block.
+
+        *code_lines* is the lexmask code-only view: strings and comments are blanked,
+        so braces inside them never affect depth.
+        """
         total_lines = len(lines)
         if start_idx >= total_lines:
             return total_lines
+        scan = code_lines if code_lines is not None else lines
 
         # Ruby block tracking (def/class/module ... end)
         if lang == "ruby":
             open_count = 0
             found_start = False
             for i in range(start_idx, total_lines):
-                line = lines[i].strip()
-                if not line or line.startswith("#"):
+                line = scan[i].strip()
+                if not line:
                     continue
                 if re.match(r"^(?:def|class|module|if|unless|do)\b", line):
                     open_count += 1
@@ -193,11 +212,9 @@ class GenericFeatureParser:
         found_open = False
 
         for i in range(start_idx, total_lines):
-            line = lines[i]
-            # Strip string literals and line comments
-            clean_line = re.sub(r"\"[^\"]*\"|'[^']*'|//.*$|#.*$", "", line)
-            open_braces = clean_line.count("{")
-            close_braces = clean_line.count("}")
+            line = scan[i]
+            open_braces = line.count("{")
+            close_braces = line.count("}")
 
             if open_braces > 0:
                 found_open = True

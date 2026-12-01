@@ -109,13 +109,13 @@ class TestFileLevelFallback(unittest.TestCase):
             self.assertEqual(meta["unindexed_files"], 0)
             self.assertEqual(meta["file_level_files"], 1)
 
-    def test_auto_features_do_not_create_inference_edges(self):
+    def test_file_level_features_do_not_create_inference_edges(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             (root / "caller.py").write_text(
                 "# @feature [CALLER-01] Caller\ndef caller(): target()\n"
             )
-            (root / "target.js").write_text("function target() {}\n")
+            (root / "target.sh").write_text("function target() {}\n")
             code, _, err = _run(["scan", "--dir", str(root), "--quiet"])
             self.assertEqual(code, 0, err)
             features = json.loads(
@@ -123,7 +123,7 @@ class TestFileLevelFallback(unittest.TestCase):
             )["features"]
             caller = features["CALLER-01"]
             self.assertFalse(caller.get("depends_on"))
-            auto = next(v for k, v in features.items() if k.startswith("CJS-"))
+            auto = next(v for k, v in features.items() if k.startswith("FILE-"))
             self.assertFalse(auto.get("depends_on"))
 
     def test_scan_query_by_file_symbol(self):

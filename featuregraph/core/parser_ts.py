@@ -7,34 +7,73 @@ from .tags import DEPENDS_TAG_REGEX, FEATURE_TAG_REGEX
 
 # Tags are only honoured on comment lines; the comment mask rejects string/template text
 COMMENT_LINE_REGEX = re.compile(r"^[ \t]*(?://|/\*|\*|#)")
-COMPONENT_EXPORT_REGEX = re.compile(r"export\s+(?:default\s+)?(?:const|function|class)\s+([A-Za-z0-9_]+)", re.MULTILINE)
+COMPONENT_EXPORT_REGEX = re.compile(
+    r"export\s+(?:default\s+)?(?:async\s+function|function|const|let|var|class|type|interface|enum)"
+    r"\s+([A-Za-z0-9_$]+)",
+    re.MULTILINE,
+)
 # End estimate: when the symbol's opening brace closes its (masked) line, brace depth runs
 # to the real close — strings, comments and template literals cannot close the block early.
-# Everything else (single-line bodies, JSX-paren arrows) keeps the fixed lookahead window.
+# JSX-paren arrows (`const X = () => (`) track balanced parentheses the same way.
+# Everything else (single-line bodies) keeps the fixed lookahead window.
 # ponytail: exact JSX ranges need tree-sitter; the window is the honest ceiling until then.
 TS_END_LINE_LOOKAHEAD = 35  # fallback max-lines window when no block brace is found
 
 
-def _ts_symbol_end(code_lines: list[str], start_idx: int, fallback_end: int) -> int:
+def _ts_symbol_end(
+    code_lines: list[str], start_idx: int, fallback_end: int, header_limit: int = 4
+) -> int:
     """1-based inclusive end of the block opening in the symbol's header lines.
 
     The opener must end its masked line; depth then runs to the matching close.
     Returns fallback_end when no opener is found or the block never closes.
     """
+    limit = min(start_idx + max(1, header_limit), len(code_lines))
+    # Whole block on one line: `export class Store {}`
+    first = code_lines[start_idx].rstrip() if code_lines else ""
+    if first.endswith("}") and first.count("{") == first.count("}"):
+        return start_idx + 1
     opener = None
-    for i in range(start_idx, min(start_idx + 4, len(code_lines))):
+    for i in range(start_idx, limit):
         if code_lines[i].rstrip().endswith("{"):
             opener = i
             break
-    if opener is None:
+    if opener is not None:
+        depth = 0
+        for i in range(opener, len(code_lines)):
+            depth += code_lines[i].count("{") - code_lines[i].count("}")
+            if depth <= 0:
+                return i + 1
         return fallback_end
-    depth = 0
-    for i in range(opener, len(code_lines)):
-        depth += code_lines[i].count("{") - code_lines[i].count("}")
+
+    # Arrow with a parenthesized JSX return: `export const Card = () => (` ... `);`
+    for i in range(start_idx, limit):
+        arrow = code_lines[i].find("=>")
+        if arrow == -1:
+            continue
+        rest = code_lines[i][arrow + 2:]
+        if "(" not in rest:
+            break
+        depth = rest.count("(") - rest.count(")")
         if depth <= 0:
+            return i + 1
+        for j in range(i + 1, len(code_lines)):
+            depth += code_lines[j].count("(") - code_lines[j].count(")")
+            if depth <= 0:
+                return j + 1
+        return fallback_end
+
+    # Concise single-line body: `export const x = 1;`
+    for i in range(start_idx, limit):
+        if code_lines[i].rstrip().endswith(";"):
             return i + 1
     return fallback_end
 
+# Untagged TS/TSX/JSX coverage: exported declarations and arrow components.
+TS_EXPORT_DECL_REGEX = re.compile(
+    r"(?m)^[ \t]*export\s+(?:default\s+)?(?:async\s+)?"
+    r"(?:function|class|const|let|var)\s+([A-Za-z_$][\w$]*)"
+)
 # CommonJS extractor. Untagged .js files get synthetic feature IDs for their
 # declarations/exports; explicit @feature tags keep the existing tag-only path above.
 CJS_CLASS_REGEX = re.compile(r"(?m)^[ \t]*(?:module\.exports\s*=\s*)?class\s+([A-Za-z_$][\w$]*)")
@@ -191,6 +230,43 @@ def _cjs_auto_symbols(file_path: Path, code: str) -> list[dict[str, Any]]:
     return unique
 
 
+def _ts_auto_symbols(file_path: Path, code: str) -> list[dict[str, Any]]:
+    """Untagged .ts/.tsx/.jsx exports become TS-* coverage entries."""
+    lines = code.splitlines()
+    matches = list(TS_EXPORT_DECL_REGEX.finditer(code))
+    starts = [code[: match.start()].count("\n") for match in matches]
+    found: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for pos, match in enumerate(matches):
+        name = match.group(1)
+        if name in seen:
+            continue
+        seen.add(name)
+        start = starts[pos]
+        # A declaration's header stops before the next export on a following line.
+        next_start = next(
+            (s for s in starts[pos + 1:] if s > start), start + 4
+        )
+        end = _ts_symbol_end(
+            lines, start, min(start + 1 + TS_END_LINE_LOOKAHEAD, len(lines)),
+            header_limit=min(4, next_start - start),
+        )
+        found.append({
+            "feature_id": "",
+            "name": _cjs_human(name),
+            "symbol": name,
+            "qualname": name,
+            "type": "class" if re.search(r"\bclass\b", lines[start]) else "function",
+            "start_line": start + 1,
+            "end_line": end,
+            "depends_on": [],
+            "auto": True,
+            "prefix": "TS",
+            "file": str(file_path),
+        })
+    return found
+
+
 # @feature [PARSER_TS-01] Type script feature parser
 class TypeScriptFeatureParser:
     """Parses TypeScript/React files to extract UI components, features, and line positions."""
@@ -251,7 +327,7 @@ class TypeScriptFeatureParser:
         except (UnicodeDecodeError, OSError):
             pass
 
-        if not results and file_path.suffix.lower() == ".js":
+        if not results and file_path.suffix.lower() in (".js", ".ts", ".tsx", ".jsx"):
             try:
                 content = file_path.read_text(encoding="utf-8")
             except (UnicodeDecodeError, OSError):
@@ -261,5 +337,7 @@ class TypeScriptFeatureParser:
             # real syntax validation needs node/tree-sitter.
             if masked.count("{") != masked.count("}"):
                 return []
-            return _cjs_auto_symbols(file_path, masked)
+            if file_path.suffix.lower() == ".js":
+                return _cjs_auto_symbols(file_path, masked)
+            return _ts_auto_symbols(file_path, masked)
         return results
