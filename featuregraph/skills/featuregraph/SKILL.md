@@ -3,7 +3,8 @@ name: featuregraph
 description: >-
   Runs featuregraph commands on the current project. Use when the user mentions
   featuregraph, wants to init a project, scan for features, annotate code,
-  query a feature ID, or generate a visual graph. Also pairs with ponytail: index first, then review.
+  query a feature ID, measure the blast radius of a change (impact), gate a
+  change (check), or generate a visual graph. Also pairs with ponytail: index first, then review.
 license: MIT
 ---
 
@@ -41,7 +42,7 @@ featuregraph init
 
 ### If EXISTS → Check status and freshness
 Read `_meta` first:
-- If `_meta.status != ok`, do not treat the manifest as complete — fall back to targeted exploration or run `featuregraph annotate` (adds tags) then `featuregraph scan`.
+- `_meta.status` is `ok` (everything parsed), `partial` (some files yielded no named symbols), or `empty` (no features). Only `partial` with `unparsed_syntax_errors > 0` means the manifest is actually broken: fix the syntax error, then rescan. Files indexed only at file granularity (tests, scripts, configs reported as `file_level_files`) do not invalidate the manifest.
 - `query` and `search` refuse stale results (nonzero exit); run `featuregraph scan`. Use `--force` only to inspect an already-stale index.
 
 ---
@@ -51,6 +52,7 @@ Read `_meta` first:
 - User types `/featuregraph` or mentions featuregraph
 - User asks to "init", "index", "scan", "annotate", or "map" a project
 - User references `manifest.json` or a feature ID (e.g. AUTH-01)
+- User is about to edit shared code (run `featuregraph impact --diff`) or finish a task (run `featuregraph check --strict`)
 - User combines with `/ponytail` — index first, then review
 - **Any time you are about to read `manifest.json` and it may not exist**
 
@@ -106,6 +108,26 @@ featuregraph query web.app.docs.layout
 featuregraph query layout
 ```
 
+### Impact (blast radius before editing shared code)
+```bash
+# Transitive callers of one feature
+featuregraph impact AUTH-01
+# Everything the current working-tree diff touches, plus its transitive callers
+featuregraph impact --diff
+featuregraph impact --staged
+featuregraph impact --diff --json
+```
+Reports `touched`, `downstream` (transitive `called_by`), `affected_endpoints`, `boundaries` crossed, `invariants` to preserve, and `tests` to run. Run `featuregraph impact --diff` **before** editing shared code so you know which callers and endpoints you can break.
+
+### Check (enforcement gate, exit 0 = pass / 1 = fail)
+```bash
+featuregraph check              # index exists, is fresh, parses, no dangling @depends
+featuregraph check --strict     # also fails on cycles and unguarded API endpoints
+featuregraph check --rescan     # fresh in-memory scan, no index write
+featuregraph check --strict --json
+```
+Always fails on syntax errors, unresolved `@depends`, and duplicate feature IDs. `--strict` also fails on dependency cycles and on any endpoint (`ROUTE-*` / `type: endpoint`) with no `@boundary` and no dependency on an `auth`/`admin`/`tenant`/`internal` guarded feature. Mark intentionally public routes `@boundary [public]`. Run `featuregraph check --strict` before reporting a task complete.
+
 ### Hook management
 ```bash
 featuregraph hook --install
@@ -145,12 +167,39 @@ Symbol IDs are separate aliases. Each tagged location gets its bare symbol when 
 
 Tag rules:
 - Tags must sit on a real comment line. Text inside strings, template literals, and block comments is ignored by every parser.
-- Python: place the tag within 6 lines above the `def`/`class` (or in its docstring).
+- Python: place the tag within 6 lines above the `def`/`class`. Docstrings are not scanned.
 - TypeScript/JS: place the tag above the export; the parser associates the export within 6 lines below it.
 - Other languages: place the tag above the declaration; the parser looks 6 lines below.
-- Untagged `.js` files are auto-indexed as `CJS-<path>-<symbol>` for classes, functions, arrow functions, class/prototype methods, and `exports`/`module.exports` members. Tagged files keep tag-only behavior, so existing feature IDs and inferred edges do not churn.
+- Untagged `.js` files are auto-indexed as `CJS-<path>-<symbol>` for classes, functions, arrow functions, class/prototype methods, and `exports`/`module.exports` members. Untagged `.ts`/`.tsx`/`.jsx` exports become `TS-<path>-<symbol>`. Untagged Django `models.py` gets `MODEL-*`, `settings.py` gets `CONFIG-*` (sensitive keys redacted). Tagged files keep tag-only behavior, so existing feature IDs and inferred edges do not churn.
 - Files with no symbols still get a `FILE-<path>` file-level entry. They remain in the warning list but count as indexed (`unindexed_files: 0`) and are reported as `_meta.file_level_files`.
 - `annotate --yes` refuses insertion points that are not code, writes atomically, and verifies each tag by re-parsing.
+
+### Contract tags (`@boundary`, `@invariant`, `@test`)
+
+Same rule: comment lines only, in the same comment window as `@feature`/`@depends`.
+
+```python
+# @feature [BILLING-CHARGE] Charge endpoint
+# @boundary [auth, tenant]
+# @invariant Amounts stay in integer cents; never charge twice for one idempotency key.
+# @test tests/test_billing.py::test_charge_is_idempotent, tests/test_billing.py::test_amount_rounding
+@router.post("/charge")
+def charge(...):
+    ...
+```
+
+- `@boundary [a, b]` declares the security boundary a feature sits behind (normalised lowercase, values stored as `boundaries`).
+- `@invariant <text>` is repeatable and stores each line under `invariants`.
+- `@test <path>::<nodeid>` (or a comma/space separated list) stores the tests that must run under `tests`.
+- `featuregraph impact` reports these for everything the change touches; `featuregraph check --strict` blocks unguarded endpoints.
+
+### Anti-slop workflow (use on every non-trivial change)
+
+1. `featuregraph impact --diff` before editing shared code: know the callers, endpoints, and contracts you can break.
+2. Read only the reported `#Lstart-Lend` spans; preserve listed `invariants`.
+3. Tag new security-relevant entry points `@boundary`, repeatable `@invariant`, and `@test`.
+4. Run the reported `tests`.
+5. `featuregraph check --strict` before saying the task is done.
 
 ---
 

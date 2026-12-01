@@ -1,19 +1,15 @@
 {
   "JSON_FORMATT-01": {
     "name": "Jsonformatter",
-    "depends_on": [
-      "JSON_FORMATT-02"
-    ],
     "called_by": [
-      "CLI-01",
-      "JSON_FORMATT-03"
+      "CLI-01"
     ],
     "locations": [
       {
         "file": "featuregraph/formatters/json_formatter.py",
         "lines": [
-          10,
-          118
+          14,
+          164
         ],
         "symbol": "JSONFormatter",
         "symbol_id": "JSONFormatter",
@@ -24,15 +20,14 @@
   "JSON_FORMATT-02": {
     "name": "Format",
     "called_by": [
-      "JSON_FORMATT-01",
       "JSON_FORMATT-03"
     ],
     "locations": [
       {
         "file": "featuregraph/formatters/json_formatter.py",
         "lines": [
-          72,
-          83
+          76,
+          87
         ],
         "symbol": "format",
         "symbol_id": "featuregraph.formatters.json_formatter.format",
@@ -43,7 +38,6 @@
   "JSON_FORMATT-03": {
     "name": "Write to file",
     "depends_on": [
-      "JSON_FORMATT-01",
       "JSON_FORMATT-02"
     ],
     "called_by": [
@@ -53,8 +47,8 @@
       {
         "file": "featuregraph/formatters/json_formatter.py",
         "lines": [
-          87,
-          90
+          91,
+          94
         ],
         "symbol": "write_to_file",
         "symbol_id": "featuregraph.formatters.json_formatter.write_to_file",

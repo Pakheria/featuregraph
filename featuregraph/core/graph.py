@@ -58,6 +58,14 @@ class FeatureGraph:
                     self.reverse_edges[dep_clean] = set()
                 self.reverse_edges[dep_clean].add(feat_id)
 
+        # Contract/security metadata: merged across duplicate locations, dropped when empty.
+        for tag_key in ("boundaries", "invariants", "tests"):
+            values = [value for value in (data.get(tag_key) or []) if value]
+            if not values:
+                continue
+            bucket = self.nodes[feat_id].setdefault(tag_key, [])
+            bucket.extend(value for value in values if value not in bucket)
+
     # @feature [GRAPH-05] Find dependency cycles
     def find_cycles(self) -> list[list[str]]:
         """Deterministic simple cycles as closed chains, e.g. ["A", "B", "A"]."""
@@ -105,6 +113,10 @@ class FeatureGraph:
             callers = sorted(list(self.reverse_edges.get(feat_id, set())))
             if callers:
                 entry["called_by"] = callers
+
+            for tag_key in ("boundaries", "invariants", "tests"):
+                if data.get(tag_key):
+                    entry[tag_key] = data[tag_key]
 
             entry["locations"] = data.get("locations", [])
             output[feat_id] = entry

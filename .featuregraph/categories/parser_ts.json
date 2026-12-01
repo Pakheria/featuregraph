@@ -1,16 +1,12 @@
 {
   "PARSER_TS-01": {
     "name": "Type script feature parser",
-    "called_by": [
-      "SCANNER-01",
-      "SCANNER-03"
-    ],
     "locations": [
       {
         "file": "featuregraph/core/parser_ts.py",
         "lines": [
-          196,
-          266
+          275,
+          350
         ],
         "symbol": "TypeScriptFeatureParser",
         "symbol_id": "TypeScriptFeatureParser",
@@ -20,16 +16,12 @@
   },
   "PARSER_TS-02": {
     "name": "Parse file",
-    "called_by": [
-      "SCANNER-01",
-      "SCANNER-03"
-    ],
     "locations": [
       {
         "file": "featuregraph/core/parser_ts.py",
         "lines": [
-          201,
-          266
+          280,
+          350
         ],
         "symbol": "parse_file",
         "symbol_id": "featuregraph.core.parser_ts.parse_file",

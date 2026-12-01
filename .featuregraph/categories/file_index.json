@@ -15,6 +15,38 @@
       }
     ]
   },
+  "FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY": {
+    "name": "File featuregraph/core/parser_protocol.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "featuregraph/core/parser_protocol.py",
+        "lines": [
+          1,
+          18
+        ],
+        "symbol": "parser_protocol.py",
+        "symbol_id": "parser_protocol_py",
+        "type": "file"
+      }
+    ]
+  },
+  "FILE-FEATUREGRAPH-CORE-TAGS-PY": {
+    "name": "File featuregraph/core/tags.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "featuregraph/core/tags.py",
+        "lines": [
+          1,
+          51
+        ],
+        "symbol": "tags.py",
+        "symbol_id": "tags_py",
+        "type": "file"
+      }
+    ]
+  },
   "FILE-FEATUREGRAPH-SKILLS-INIT-PY": {
     "name": "File featuregraph/skills/__init__.py",
     "category": "file_index",
@@ -39,7 +71,7 @@
         "file": "tests/test_annotator.py",
         "lines": [
           1,
-          110
+          133
         ],
         "symbol": "test_annotator.py",
         "symbol_id": "test_annotator_py",
@@ -71,7 +103,7 @@
         "file": "tests/test_cli_json.py",
         "lines": [
           1,
-          65
+          123
         ],
         "symbol": "test_cli_json.py",
         "symbol_id": "test_cli_json_py",
@@ -87,7 +119,7 @@
         "file": "tests/test_dependency_resolver.py",
         "lines": [
           1,
-          164
+          166
         ],
         "symbol": "test_dependency_resolver.py",
         "symbol_id": "test_dependency_resolver_py",
@@ -103,7 +135,7 @@
         "file": "tests/test_freshness_manifest.py",
         "lines": [
           1,
-          202
+          255
         ],
         "symbol": "test_freshness_manifest.py",
         "symbol_id": "test_freshness_manifest_py",
@@ -119,7 +151,7 @@
         "file": "tests/test_git_hook.py",
         "lines": [
           1,
-          101
+          107
         ],
         "symbol": "test_git_hook.py",
         "symbol_id": "test_git_hook_py",
@@ -159,6 +191,54 @@
       }
     ]
   },
+  "FILE-TESTS-TEST-MARKDOWN-FORMATTER-PY": {
+    "name": "File tests/test_markdown_formatter.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_markdown_formatter.py",
+        "lines": [
+          1,
+          57
+        ],
+        "symbol": "test_markdown_formatter.py",
+        "symbol_id": "test_markdown_formatter_py",
+        "type": "file"
+      }
+    ]
+  },
+  "FILE-TESTS-TEST-MEGA-PATCH-PHASE2-PY": {
+    "name": "File tests/test_mega_patch_phase2.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_mega_patch_phase2.py",
+        "lines": [
+          1,
+          482
+        ],
+        "symbol": "test_mega_patch_phase2.py",
+        "symbol_id": "test_mega_patch_phase2_py",
+        "type": "file"
+      }
+    ]
+  },
+  "FILE-TESTS-TEST-MEGA-PATCH-PHASE3-PY": {
+    "name": "File tests/test_mega_patch_phase3.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_mega_patch_phase3.py",
+        "lines": [
+          1,
+          550
+        ],
+        "symbol": "test_mega_patch_phase3.py",
+        "symbol_id": "test_mega_patch_phase3_py",
+        "type": "file"
+      }
+    ]
+  },
   "FILE-TESTS-TEST-PARSER-GENERIC-PY": {
     "name": "File tests/test_parser_generic.py",
     "category": "file_index",
@@ -167,7 +247,7 @@
         "file": "tests/test_parser_generic.py",
         "lines": [
           1,
-          69
+          71
         ],
         "symbol": "test_parser_generic.py",
         "symbol_id": "test_parser_generic_py",
@@ -215,7 +295,7 @@
         "file": "tests/test_python_coverage.py",
         "lines": [
           1,
-          128
+          210
         ],
         "symbol": "test_python_coverage.py",
         "symbol_id": "test_python_coverage_py",
@@ -231,7 +311,7 @@
         "file": "tests/test_scanner_warnings.py",
         "lines": [
           1,
-          142
+          143
         ],
         "symbol": "test_scanner_warnings.py",
         "symbol_id": "test_scanner_warnings_py",
@@ -247,7 +327,7 @@
         "file": "tests/test_skills.py",
         "lines": [
           1,
-          39
+          56
         ],
         "symbol": "test_skills.py",
         "symbol_id": "test_skills_py",

@@ -4,7 +4,11 @@ from pathlib import Path
 from typing import Any
 
 from . import lexmask
-from .tags import DEPENDS_TAG_REGEX, FEATURE_TAG_REGEX
+from .tags import (
+    DEPENDS_TAG_REGEX,
+    FEATURE_TAG_REGEX,
+    extract_contract_tags,
+)
 
 # Django model bases. Used only for untagged files: a class outside models.py
 # still becomes a MODEL feature when its base names a Django model/mixin.
@@ -160,6 +164,7 @@ class PythonFeatureParser:
                 # Look upwards in preceding lines for comment tags (closest first)
                 feat_match = None
                 dep_match = None
+                comment_window: list[str] = []
 
                 for i in range(start_line - 2, max(-1, start_line - 8), -1):
                     if i < len(lines):
@@ -167,6 +172,7 @@ class PythonFeatureParser:
                         comment_line = comment_lines[i].strip()
                         # Only real comment lines count — string literals must not create features
                         if comment_line.startswith("#") and line_str.startswith("#"):
+                            comment_window.append(comment_line)
                             if not feat_match:
                                 feat_match = FEATURE_TAG_REGEX.search(comment_line)
                             if not dep_match:
@@ -180,6 +186,7 @@ class PythonFeatureParser:
                 if dep_match:
                     raw_deps = dep_match.group(1).split(",")
                     deps = [d.strip().strip("[]") for d in raw_deps if d.strip()]
+                contract = extract_contract_tags("\n".join(reversed(comment_window)))
 
                 # If tagged explicitly
                 if feat_match:
@@ -194,7 +201,8 @@ class PythonFeatureParser:
                         "start_line": start_line,
                         "end_line": end_line,
                         "depends_on": deps,
-                        "file": str(file_path)
+                        "file": str(file_path),
+                        **contract,
                     })
                 # Also discover FastAPI / Flask route handlers automatically
                 elif getattr(node, "decorator_list", None):
@@ -211,7 +219,8 @@ class PythonFeatureParser:
                             "start_line": start_line,
                             "end_line": end_line,
                             "depends_on": [],
-                            "file": str(file_path)
+                            "file": str(file_path),
+                            **contract,
                         })
                         break
 

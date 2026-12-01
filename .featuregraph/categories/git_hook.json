@@ -8,8 +8,8 @@
       {
         "file": "featuregraph/hooks/git_hook.py",
         "lines": [
-          44,
-          80
+          46,
+          82
         ],
         "symbol": "GitHookManager",
         "symbol_id": "GitHookManager",
@@ -26,8 +26,8 @@
       {
         "file": "featuregraph/hooks/git_hook.py",
         "lines": [
-          49,
-          68
+          51,
+          70
         ],
         "symbol": "install",
         "symbol_id": "install",
@@ -44,8 +44,8 @@
       {
         "file": "featuregraph/hooks/git_hook.py",
         "lines": [
-          72,
-          80
+          74,
+          82
         ],
         "symbol": "uninstall",
         "symbol_id": "uninstall",

@@ -13,7 +13,7 @@
         "file": "featuregraph/core/graph.py",
         "lines": [
           11,
-          83
+          123
         ],
         "symbol": "FeatureGraph",
         "symbol_id": "FeatureGraph",
@@ -34,11 +34,30 @@
       {
         "file": "featuregraph/core/graph.py",
         "lines": [
-          20,
-          50
+          22,
+          67
         ],
         "symbol": "add_feature",
         "symbol_id": "add_feature",
+        "type": "function"
+      }
+    ]
+  },
+  "GRAPH-05": {
+    "name": "Find dependency cycles",
+    "called_by": [
+      "SCANNER-01",
+      "SCANNER-03"
+    ],
+    "locations": [
+      {
+        "file": "featuregraph/core/graph.py",
+        "lines": [
+          70,
+          86
+        ],
+        "symbol": "find_cycles",
+        "symbol_id": "find_cycles",
         "type": "function"
       }
     ]
@@ -52,8 +71,8 @@
       {
         "file": "featuregraph/core/graph.py",
         "lines": [
-          53,
-          59
+          89,
+          95
         ],
         "symbol": "get_orphans",
         "symbol_id": "get_orphans",
@@ -71,8 +90,8 @@
       {
         "file": "featuregraph/core/graph.py",
         "lines": [
-          62,
-          83
+          98,
+          123
         ],
         "symbol": "to_dict",
         "symbol_id": "to_dict",

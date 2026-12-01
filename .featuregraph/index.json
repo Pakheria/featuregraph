@@ -2,13 +2,17 @@
   "_meta": {
     "generator": "featuregraph",
     "version": "0.1.0",
-    "total_features": 52,
-    "tree_hash": "3650a9d690a42ef46ea87fed207f3e7fca954c85d4e8bd0870b2cdbe5319691d",
+    "total_features": 58,
+    "tree_hash": "fe1f0be08dc452de25d2bb49ebca077d0a2554ce65044020cdcf764551b0cdc2",
     "status": "partial",
-    "total_files": 31,
-    "indexed_files": 31,
+    "total_files": 36,
+    "indexed_files": 36,
     "unindexed_files": 0,
-    "file_level_files": 17,
+    "unparsed_syntax_errors": 0,
+    "file_level_files": 22,
+    "cycles": 0,
+    "duplicate_ids": 0,
+    "unresolved_depends": 0,
     "instruction": "Inspect [locations] for exact #Lstart-Lend before reading source code. Check [depends_on] to preserve cross-cutting invariants."
   },
   "features": {
@@ -50,8 +54,8 @@
         {
           "file": "featuregraph/cli.py",
           "lines": [
-            57,
-            446
+            203,
+            725
           ],
           "symbol": "main",
           "symbol_id": "main",
@@ -62,14 +66,15 @@
     "ANNOTATOR-01": {
       "name": "Suggestion",
       "called_by": [
+        "ANNOTATOR-02",
         "ANNOTATOR-03"
       ],
       "locations": [
         {
           "file": "featuregraph/core/annotator.py",
           "lines": [
-            48,
-            55
+            49,
+            56
           ],
           "symbol": "Suggestion",
           "symbol_id": "Suggestion",
@@ -79,27 +84,8 @@
     },
     "ANNOTATOR-02": {
       "name": "Suggest python",
-      "called_by": [
-        "ANNOTATOR-03"
-      ],
-      "locations": [
-        {
-          "file": "featuregraph/core/annotator.py",
-          "lines": [
-            125,
-            131
-          ],
-          "symbol": "_next_feat_id",
-          "symbol_id": "_next_feat_id",
-          "type": "function"
-        }
-      ]
-    },
-    "ANNOTATOR-03": {
-      "name": "Suggest typescript",
       "depends_on": [
-        "ANNOTATOR-01",
-        "ANNOTATOR-02"
+        "ANNOTATOR-01"
       ],
       "called_by": [
         "ANNOTATOR-05"
@@ -108,8 +94,29 @@
         {
           "file": "featuregraph/core/annotator.py",
           "lines": [
-            195,
-            233
+            135,
+            181
+          ],
+          "symbol": "suggest_python",
+          "symbol_id": "suggest_python",
+          "type": "function"
+        }
+      ]
+    },
+    "ANNOTATOR-03": {
+      "name": "Suggest typescript",
+      "depends_on": [
+        "ANNOTATOR-01"
+      ],
+      "called_by": [
+        "ANNOTATOR-05"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/annotator.py",
+          "lines": [
+            197,
+            235
           ],
           "symbol": "suggest_typescript",
           "symbol_id": "suggest_typescript",
@@ -129,8 +136,8 @@
         {
           "file": "featuregraph/core/annotator.py",
           "lines": [
-            339,
-            409
+            346,
+            416
           ],
           "symbol": "apply_suggestions",
           "symbol_id": "apply_suggestions",
@@ -141,6 +148,7 @@
     "ANNOTATOR-05": {
       "name": "Collect suggestions",
       "depends_on": [
+        "ANNOTATOR-02",
         "ANNOTATOR-03",
         "PARSER_GENERIC-01",
         "SCANNER-01"
@@ -152,8 +160,8 @@
         {
           "file": "featuregraph/core/annotator.py",
           "lines": [
-            417,
-            455
+            424,
+            462
           ],
           "symbol": "collect_suggestions",
           "symbol_id": "collect_suggestions",
@@ -171,8 +179,8 @@
         {
           "file": "featuregraph/core/dependency_resolver.py",
           "lines": [
-            136,
-            329
+            183,
+            480
           ],
           "symbol": "DependencyResolver",
           "symbol_id": "DependencyResolver",
@@ -190,8 +198,8 @@
         {
           "file": "featuregraph/core/dependency_resolver.py",
           "lines": [
-            149,
-            169
+            196,
+            216
           ],
           "symbol": "register_feature_symbols",
           "symbol_id": "register_feature_symbols",
@@ -209,8 +217,8 @@
         {
           "file": "featuregraph/core/dependency_resolver.py",
           "lines": [
-            239,
-            262
+            286,
+            310
           ],
           "symbol": "resolve_file_dependencies",
           "symbol_id": "resolve_file_dependencies",
@@ -232,7 +240,7 @@
           "file": "featuregraph/core/graph.py",
           "lines": [
             11,
-            83
+            123
           ],
           "symbol": "FeatureGraph",
           "symbol_id": "FeatureGraph",
@@ -253,11 +261,30 @@
         {
           "file": "featuregraph/core/graph.py",
           "lines": [
-            20,
-            50
+            22,
+            67
           ],
           "symbol": "add_feature",
           "symbol_id": "add_feature",
+          "type": "function"
+        }
+      ]
+    },
+    "GRAPH-05": {
+      "name": "Find dependency cycles",
+      "called_by": [
+        "SCANNER-01",
+        "SCANNER-03"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/graph.py",
+          "lines": [
+            70,
+            86
+          ],
+          "symbol": "find_cycles",
+          "symbol_id": "find_cycles",
           "type": "function"
         }
       ]
@@ -271,8 +298,8 @@
         {
           "file": "featuregraph/core/graph.py",
           "lines": [
-            53,
-            59
+            89,
+            95
           ],
           "symbol": "get_orphans",
           "symbol_id": "get_orphans",
@@ -290,8 +317,8 @@
         {
           "file": "featuregraph/core/graph.py",
           "lines": [
-            62,
-            83
+            98,
+            123
           ],
           "symbol": "to_dict",
           "symbol_id": "to_dict",
@@ -309,8 +336,8 @@
         {
           "file": "featuregraph/core/lexmask.py",
           "lines": [
-            85,
-            227
+            90,
+            232
           ],
           "symbol": "classify",
           "symbol_id": "classify",
@@ -325,15 +352,14 @@
       ],
       "called_by": [
         "ANNOTATOR-05",
-        "SCANNER-01",
-        "SCANNER-03"
+        "SCANNER-01"
       ],
       "locations": [
         {
           "file": "featuregraph/core/parser_generic.py",
           "lines": [
-            63,
-            211
+            69,
+            233
           ],
           "symbol": "GenericFeatureParser",
           "symbol_id": "GenericFeatureParser",
@@ -341,18 +367,30 @@
         }
       ]
     },
+    "FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY": {
+      "name": "File featuregraph/core/parser_protocol.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "featuregraph/core/parser_protocol.py",
+          "lines": [
+            1,
+            18
+          ],
+          "symbol": "parser_protocol.py",
+          "symbol_id": "parser_protocol_py",
+          "type": "file"
+        }
+      ]
+    },
     "PARSER_PY-01": {
       "name": "Python feature parser",
-      "called_by": [
-        "SCANNER-01",
-        "SCANNER-03"
-      ],
       "locations": [
         {
           "file": "featuregraph/core/parser_py.py",
           "lines": [
-            88,
-            199
+            121,
+            233
           ],
           "symbol": "PythonFeatureParser",
           "symbol_id": "PythonFeatureParser",
@@ -362,16 +400,12 @@
     },
     "PARSER_PY-02": {
       "name": "Parse file",
-      "called_by": [
-        "SCANNER-01",
-        "SCANNER-03"
-      ],
       "locations": [
         {
           "file": "featuregraph/core/parser_py.py",
           "lines": [
-            93,
-            199
+            126,
+            233
           ],
           "symbol": "parse_file",
           "symbol_id": "featuregraph.core.parser_py.parse_file",
@@ -381,16 +415,12 @@
     },
     "PARSER_TS-01": {
       "name": "Type script feature parser",
-      "called_by": [
-        "SCANNER-01",
-        "SCANNER-03"
-      ],
       "locations": [
         {
           "file": "featuregraph/core/parser_ts.py",
           "lines": [
-            196,
-            266
+            275,
+            350
           ],
           "symbol": "TypeScriptFeatureParser",
           "symbol_id": "TypeScriptFeatureParser",
@@ -400,16 +430,12 @@
     },
     "PARSER_TS-02": {
       "name": "Parse file",
-      "called_by": [
-        "SCANNER-01",
-        "SCANNER-03"
-      ],
       "locations": [
         {
           "file": "featuregraph/core/parser_ts.py",
           "lines": [
-            201,
-            266
+            280,
+            350
           ],
           "symbol": "parse_file",
           "symbol_id": "featuregraph.core.parser_ts.parse_file",
@@ -425,11 +451,8 @@
         "DEP_RESOLVER-03",
         "GRAPH-01",
         "GRAPH-02",
-        "PARSER_GENERIC-01",
-        "PARSER_PY-01",
-        "PARSER_PY-02",
-        "PARSER_TS-01",
-        "PARSER_TS-02"
+        "GRAPH-05",
+        "PARSER_GENERIC-01"
       ],
       "called_by": [
         "ANNOTATOR-05",
@@ -439,8 +462,8 @@
         {
           "file": "featuregraph/core/scanner.py",
           "lines": [
-            118,
-            338
+            148,
+            424
           ],
           "symbol": "WorkspaceScanner",
           "symbol_id": "WorkspaceScanner",
@@ -457,8 +480,8 @@
         {
           "file": "featuregraph/core/scanner.py",
           "lines": [
-            127,
-            137
+            161,
+            171
           ],
           "symbol": "detect_subprojects",
           "symbol_id": "detect_subprojects",
@@ -474,11 +497,7 @@
         "DEP_RESOLVER-03",
         "GRAPH-01",
         "GRAPH-02",
-        "PARSER_GENERIC-01",
-        "PARSER_PY-01",
-        "PARSER_PY-02",
-        "PARSER_TS-01",
-        "PARSER_TS-02"
+        "GRAPH-05"
       ],
       "called_by": [
         "CLI-01"
@@ -487,8 +506,8 @@
         {
           "file": "featuregraph/core/scanner.py",
           "lines": [
-            227,
-            328
+            293,
+            403
           ],
           "symbol": "scan",
           "symbol_id": "scan",
@@ -496,21 +515,33 @@
         }
       ]
     },
+    "FILE-FEATUREGRAPH-CORE-TAGS-PY": {
+      "name": "File featuregraph/core/tags.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "featuregraph/core/tags.py",
+          "lines": [
+            1,
+            51
+          ],
+          "symbol": "tags.py",
+          "symbol_id": "tags_py",
+          "type": "file"
+        }
+      ]
+    },
     "JSON_FORMATT-01": {
       "name": "Jsonformatter",
-      "depends_on": [
-        "JSON_FORMATT-02"
-      ],
       "called_by": [
-        "CLI-01",
-        "JSON_FORMATT-03"
+        "CLI-01"
       ],
       "locations": [
         {
           "file": "featuregraph/formatters/json_formatter.py",
           "lines": [
-            10,
-            118
+            14,
+            164
           ],
           "symbol": "JSONFormatter",
           "symbol_id": "JSONFormatter",
@@ -521,15 +552,14 @@
     "JSON_FORMATT-02": {
       "name": "Format",
       "called_by": [
-        "JSON_FORMATT-01",
         "JSON_FORMATT-03"
       ],
       "locations": [
         {
           "file": "featuregraph/formatters/json_formatter.py",
           "lines": [
-            72,
-            83
+            76,
+            87
           ],
           "symbol": "format",
           "symbol_id": "featuregraph.formatters.json_formatter.format",
@@ -540,7 +570,6 @@
     "JSON_FORMATT-03": {
       "name": "Write to file",
       "depends_on": [
-        "JSON_FORMATT-01",
         "JSON_FORMATT-02"
       ],
       "called_by": [
@@ -550,8 +579,8 @@
         {
           "file": "featuregraph/formatters/json_formatter.py",
           "lines": [
-            87,
-            90
+            91,
+            94
           ],
           "symbol": "write_to_file",
           "symbol_id": "featuregraph.formatters.json_formatter.write_to_file",
@@ -561,19 +590,15 @@
     },
     "MARKDOWN_FOR-01": {
       "name": "Markdown formatter",
-      "depends_on": [
-        "MARKDOWN_FOR-02"
-      ],
       "called_by": [
-        "CLI-01",
-        "MARKDOWN_FOR-03"
+        "CLI-01"
       ],
       "locations": [
         {
           "file": "featuregraph/formatters/markdown_formatter.py",
           "lines": [
-            5,
-            80
+            6,
+            110
           ],
           "symbol": "MarkdownFormatter",
           "symbol_id": "MarkdownFormatter",
@@ -584,15 +609,14 @@
     "MARKDOWN_FOR-02": {
       "name": "Format",
       "called_by": [
-        "MARKDOWN_FOR-01",
         "MARKDOWN_FOR-03"
       ],
       "locations": [
         {
           "file": "featuregraph/formatters/markdown_formatter.py",
           "lines": [
-            10,
-            74
+            30,
+            104
           ],
           "symbol": "format",
           "symbol_id": "featuregraph.formatters.markdown_formatter.format",
@@ -603,7 +627,6 @@
     "MARKDOWN_FOR-03": {
       "name": "Write to file",
       "depends_on": [
-        "MARKDOWN_FOR-01",
         "MARKDOWN_FOR-02"
       ],
       "called_by": [
@@ -613,8 +636,8 @@
         {
           "file": "featuregraph/formatters/markdown_formatter.py",
           "lines": [
-            78,
-            80
+            108,
+            110
           ],
           "symbol": "write_to_file",
           "symbol_id": "featuregraph.formatters.markdown_formatter.write_to_file",
@@ -631,8 +654,8 @@
         {
           "file": "featuregraph/hooks/git_hook.py",
           "lines": [
-            44,
-            80
+            46,
+            82
           ],
           "symbol": "GitHookManager",
           "symbol_id": "GitHookManager",
@@ -649,8 +672,8 @@
         {
           "file": "featuregraph/hooks/git_hook.py",
           "lines": [
-            49,
-            68
+            51,
+            70
           ],
           "symbol": "install",
           "symbol_id": "install",
@@ -667,8 +690,8 @@
         {
           "file": "featuregraph/hooks/git_hook.py",
           "lines": [
-            72,
-            80
+            74,
+            82
           ],
           "symbol": "uninstall",
           "symbol_id": "uninstall",
@@ -718,7 +741,7 @@
           "file": "tests/test_annotator.py",
           "lines": [
             1,
-            110
+            133
           ],
           "symbol": "test_annotator.py",
           "symbol_id": "test_annotator_py",
@@ -750,7 +773,7 @@
           "file": "tests/test_cli_json.py",
           "lines": [
             1,
-            65
+            123
           ],
           "symbol": "test_cli_json.py",
           "symbol_id": "test_cli_json_py",
@@ -766,7 +789,7 @@
           "file": "tests/test_dependency_resolver.py",
           "lines": [
             1,
-            164
+            166
           ],
           "symbol": "test_dependency_resolver.py",
           "symbol_id": "test_dependency_resolver_py",
@@ -782,7 +805,7 @@
           "file": "tests/test_freshness_manifest.py",
           "lines": [
             1,
-            202
+            255
           ],
           "symbol": "test_freshness_manifest.py",
           "symbol_id": "test_freshness_manifest_py",
@@ -798,7 +821,7 @@
           "file": "tests/test_git_hook.py",
           "lines": [
             1,
-            101
+            107
           ],
           "symbol": "test_git_hook.py",
           "symbol_id": "test_git_hook_py",
@@ -838,6 +861,54 @@
         }
       ]
     },
+    "FILE-TESTS-TEST-MARKDOWN-FORMATTER-PY": {
+      "name": "File tests/test_markdown_formatter.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_markdown_formatter.py",
+          "lines": [
+            1,
+            57
+          ],
+          "symbol": "test_markdown_formatter.py",
+          "symbol_id": "test_markdown_formatter_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-MEGA-PATCH-PHASE2-PY": {
+      "name": "File tests/test_mega_patch_phase2.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_mega_patch_phase2.py",
+          "lines": [
+            1,
+            482
+          ],
+          "symbol": "test_mega_patch_phase2.py",
+          "symbol_id": "test_mega_patch_phase2_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-MEGA-PATCH-PHASE3-PY": {
+      "name": "File tests/test_mega_patch_phase3.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_mega_patch_phase3.py",
+          "lines": [
+            1,
+            550
+          ],
+          "symbol": "test_mega_patch_phase3.py",
+          "symbol_id": "test_mega_patch_phase3_py",
+          "type": "file"
+        }
+      ]
+    },
     "FILE-TESTS-TEST-PARSER-GENERIC-PY": {
       "name": "File tests/test_parser_generic.py",
       "category": "file_index",
@@ -846,7 +917,7 @@
           "file": "tests/test_parser_generic.py",
           "lines": [
             1,
-            69
+            71
           ],
           "symbol": "test_parser_generic.py",
           "symbol_id": "test_parser_generic_py",
@@ -894,7 +965,7 @@
           "file": "tests/test_python_coverage.py",
           "lines": [
             1,
-            128
+            210
           ],
           "symbol": "test_python_coverage.py",
           "symbol_id": "test_python_coverage_py",
@@ -913,8 +984,8 @@
         {
           "file": "tests/test_scanner.py",
           "lines": [
-            8,
-            16
+            10,
+            18
           ],
           "symbol": "test_graph_dependencies",
           "symbol_id": "test_graph_dependencies",
@@ -933,8 +1004,8 @@
         {
           "file": "tests/test_scanner.py",
           "lines": [
-            19,
-            22
+            21,
+            24
           ],
           "symbol": "test_orphan_detection",
           "symbol_id": "test_orphan_detection",
@@ -952,8 +1023,8 @@
         {
           "file": "tests/test_scanner.py",
           "lines": [
-            25,
-            44
+            27,
+            46
           ],
           "symbol": "test_same_id_across_files_warns_and_merges",
           "symbol_id": "test_same_id_across_files_warns_and_merges",
@@ -969,7 +1040,7 @@
           "file": "tests/test_scanner_warnings.py",
           "lines": [
             1,
-            142
+            143
           ],
           "symbol": "test_scanner_warnings.py",
           "symbol_id": "test_scanner_warnings_py",
@@ -985,7 +1056,7 @@
           "file": "tests/test_skills.py",
           "lines": [
             1,
-            39
+            56
           ],
           "symbol": "test_skills.py",
           "symbol_id": "test_skills_py",

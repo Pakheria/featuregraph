@@ -363,6 +363,9 @@ class WorkspaceScanner:
                 }
                 if item.get("category"):
                     data["category"] = item["category"]
+                for tag_key in ("boundaries", "invariants", "tests"):
+                    if item.get(tag_key):
+                        data[tag_key] = item[tag_key]
                 graph.add_feature(feat_id, data)
 
         # Explicit @depends tags may point at features that do not exist (typo, rename, deletion).

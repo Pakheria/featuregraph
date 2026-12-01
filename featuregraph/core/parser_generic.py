@@ -5,7 +5,11 @@ from pathlib import Path
 from typing import Any
 
 from . import lexmask
-from .tags import DEPENDS_TAG_REGEX, FEATURE_TAG_REGEX
+from .tags import (
+    DEPENDS_TAG_REGEX,
+    FEATURE_TAG_REGEX,
+    extract_contract_tags,
+)
 
 # Tags are only honoured on comment lines; the comment mask rejects string/template text
 COMMENT_LINE_REGEX = re.compile(r"^\s*(?://|/\*|\*|#)")
@@ -141,6 +145,7 @@ class GenericFeatureParser:
             deps = []
             if dep_match:
                 deps = [d.strip().strip("[]") for d in dep_match.group(1).split(",") if d.strip()]
+            contract = extract_contract_tags(context_chunk)
 
             # Look forward up to 6 lines to find symbol and block end
             symbol_name = file_path.stem
@@ -172,6 +177,7 @@ class GenericFeatureParser:
                 "end_line": end_line,
                 "depends_on": deps,
                 "file": str(file_path),
+                **contract,
             })
 
         return results

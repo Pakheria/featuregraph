@@ -45,19 +45,24 @@ def _flags(lang: str) -> dict:
     lang = (lang or "").lower()
     if lang == "python":
         return {"hash": True, "slash": False, "block": False, "triple": True,
-                "templates": False, "interp": False, "regex": False, "escapes": True}
+                "templates": False, "interp": False, "regex": False, "escapes": True,
+                "tmpl_escapes": True}
     if lang in ("ruby", "shell"):
         return {"hash": True, "slash": False, "block": False, "triple": False,
-                "templates": False, "interp": False, "regex": False, "escapes": True}
+                "templates": False, "interp": False, "regex": False, "escapes": True,
+                "tmpl_escapes": True}
     if lang == "php":
         return {"hash": True, "slash": True, "block": True, "triple": False,
-                "templates": False, "interp": False, "regex": False, "escapes": True}
+                "templates": False, "interp": False, "regex": False, "escapes": True,
+                "tmpl_escapes": True}
     # C-family (and the generic fallback): //, /* */, '...', "..."
+    # Go double-quoted strings honour backslash escapes; only backtick raw strings do not.
     return {"hash": False, "slash": True, "block": True, "triple": False,
             "templates": lang in ("js", "ts", "go"),
             "interp": lang in ("js", "ts"),
             "regex": lang in ("js", "ts"),
-            "escapes": lang != "go"}  # Go raw strings: backslash does not escape
+            "escapes": True,
+            "tmpl_escapes": lang != "go"}
 
 
 def _regex_allowed(source: str, i: int) -> bool:
@@ -160,7 +165,7 @@ def classify(source: str, lang: str = "other") -> bytearray:
 
         if kind == "tmpl":
             cls[i] = STRING
-            if ch == "\\" and flags["escapes"] and i + 1 < n:
+            if ch == "\\" and flags["tmpl_escapes"] and i + 1 < n:
                 cls[i + 1] = STRING
                 i += 2
             elif ch == "`":

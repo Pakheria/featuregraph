@@ -7,11 +7,8 @@
       "DEP_RESOLVER-03",
       "GRAPH-01",
       "GRAPH-02",
-      "PARSER_GENERIC-01",
-      "PARSER_PY-01",
-      "PARSER_PY-02",
-      "PARSER_TS-01",
-      "PARSER_TS-02"
+      "GRAPH-05",
+      "PARSER_GENERIC-01"
     ],
     "called_by": [
       "ANNOTATOR-05",
@@ -21,8 +18,8 @@
       {
         "file": "featuregraph/core/scanner.py",
         "lines": [
-          118,
-          338
+          148,
+          424
         ],
         "symbol": "WorkspaceScanner",
         "symbol_id": "WorkspaceScanner",
@@ -39,8 +36,8 @@
       {
         "file": "featuregraph/core/scanner.py",
         "lines": [
-          127,
-          137
+          161,
+          171
         ],
         "symbol": "detect_subprojects",
         "symbol_id": "detect_subprojects",
@@ -56,11 +53,7 @@
       "DEP_RESOLVER-03",
       "GRAPH-01",
       "GRAPH-02",
-      "PARSER_GENERIC-01",
-      "PARSER_PY-01",
-      "PARSER_PY-02",
-      "PARSER_TS-01",
-      "PARSER_TS-02"
+      "GRAPH-05"
     ],
     "called_by": [
       "CLI-01"
@@ -69,8 +62,8 @@
       {
         "file": "featuregraph/core/scanner.py",
         "lines": [
-          227,
-          328
+          293,
+          403
         ],
         "symbol": "scan",
         "symbol_id": "scan",

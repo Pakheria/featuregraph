@@ -6,15 +6,14 @@
     ],
     "called_by": [
       "ANNOTATOR-05",
-      "SCANNER-01",
-      "SCANNER-03"
+      "SCANNER-01"
     ],
     "locations": [
       {
         "file": "featuregraph/core/parser_generic.py",
         "lines": [
-          63,
-          211
+          69,
+          233
         ],
         "symbol": "GenericFeatureParser",
         "symbol_id": "GenericFeatureParser",

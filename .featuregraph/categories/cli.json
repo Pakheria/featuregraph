@@ -21,8 +21,8 @@
       {
         "file": "featuregraph/cli.py",
         "lines": [
-          57,
-          446
+          203,
+          725
         ],
         "symbol": "main",
         "symbol_id": "main",

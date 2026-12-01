@@ -1,6 +1,6 @@
 # FeatureGraph ⚡
 
-> **Token-efficient, AST-indexed feature topology maps with automated call-graph dependency resolution. Eliminates AI amnesia and slashes LLM context waste by 90%+.**
+> **AST-indexed feature topology maps for AI coding agents: exact line spans, inferred call edges, and a contract gate for changes. Zero runtime dependencies.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue)](pyproject.toml)
@@ -8,76 +8,141 @@
 
 ---
 
-## 🎯 The Core Problem FeatureGraph Solves
+## 🎯 The Problem
 
-1. **AI Amnesia & Accidental Code Deletions:** AI coding assistants (Antigravity, Claude Code, Gemini CLI, Cursor) lack cross-file caller visibility. When editing a function, they frequently assume unreferenced helpers or security gates are "dead code" and break downstream callers.
-2. **Context Token Exhaustion:** Feeding entire 1,000-line files on every agent turn wastes tokens, slows turn latency, and degrades reasoning focus.
-3. **Traditional Graph Bloat:** Legacy semantic graph tools dump multi-megabyte AST trees (`graph.json` > 10MB – 25MB+) that exceed agent context windows and fail to provide exact line slices.
+1. **No caller visibility:** An AI coding agent editing a function cannot see who calls it across files. Unreferenced-looking helpers and security gates get deleted, and downstream callers break.
+2. **Context spend:** Pasting whole files every turn costs tokens and pushes relevant code out of the window.
+3. **Coarse graphs:** Many graph tools produce file-level nodes, so the agent still has to open the file.
+4. **No change gate:** Nothing tells the agent which endpoints, auth boundaries, invariants, and tests a change touches.
+
+FeatureGraph addresses these with a small index of named features, exact line ranges, deterministic call edges, and two commands built for the edit loop: `impact` and `check`.
 
 ---
 
-## ⚡ The Solution & Core KPIs
-
-FeatureGraph is engineered around four core metrics:
-
-1. **2-Tier Hierarchical Token Budget:** Compact `manifest.json` (one line per feature — 30–75 bytes per feature, measured) lets agents pinpoint domain categories, then read only that domain's file `categories/<domain>.json` (typically 150–2,000 bytes) before slicing only the target lines.
-2. **Automated AST Call-Graph Dependency Resolution:** Automatically detects function/method calls and component usages to wire `depends_on` and `called_by` with zero manual effort.
-3. **Line-Range Slicing (`#Lstart-Lend`):** Directs the AI to read and edit *only* the specific lines of the target feature. Python ranges are exact; TS/JS ends are a bounded 35-line estimate.
-4. **Sub-Second Scan Speed:** Optimized two-pass AST mapping — 1,000 files scanned in ~0.1 s (measured).
+## ⚡ How It Works
 
 ```text
 AI Coding Agent / Developer
             │
             ▼
- [1. Reads .featuregraph/manifest.json] ───> Tier-1 directory (1 line per feature)
+ [1. Read .featuregraph/manifest.json]  ──> Tier-1: category -> feature names
             │
             ▼
- [2. Reads .featuregraph/categories/<domain>.json] ──> Exact domain map
+ [2. Read categories/<category>.json]   ──> Tier-2: exact #Lstart-Lend per feature
             │
             ▼
- [3. Slices Exact Code Only (#Lstart-Lend)] ────────> Fraction of full-file token cost
+ [3. Edit only that span]               ──> impact --diff tells you what breaks
             │
             ▼
- [4. Commits Code] ─────────────────────────────────> Git Hook Auto-Syncs Line Map
+ [4. Commit]                            ──> pre-commit hook rescans the index
 ```
 
+The index is generated in two passes:
+
+1. **Symbol indexing:** parse every supported file, map tagged declarations to feature IDs, and assign deterministic symbol IDs (bare when unique, path-qualified on collision).
+2. **Dependency inference:** walk each feature's span, collect call sites, decorators, class bases, dependency-injection arguments, imports, JSX tags, and inheritance, then wire `depends_on` / `called_by`.
+
+Inference is textual/AST based, not a full type-checker. It resolves names by path affinity (same file > same directory > longest shared path); equally-near candidates are all kept rather than dropping the edge.
+
 ---
 
-## 📊 FeatureGraph vs. Traditional Graph Tools
+## 📦 Index Layout
 
-| Dimension | Traditional Graph Tools (e.g. Graphify) | **FeatureGraph** |
+| Artifact | Contents |
+| :--- | :--- |
+| `.featuregraph/manifest.json` | Tier-1 directory: category -> feature IDs and names, plus `_meta` |
+| `.featuregraph/categories/<category>.json` | Tier-2 map: locations (`file`, `lines`), dependencies, contract tags |
+| `.featuregraph/index.json` | Full graph (`features` + `_meta`) |
+| `.featuregraph/graph.md` | Markdown table and Mermaid dependency diagram |
+| `.featuregraph/unindexed.json` | Files that failed to parse (syntax or read errors) |
+| `AGENTS.md` | Agent short-circuit directive (read the manifest first) |
+| `.git/hooks/pre-commit` | Rescans and stages `.featuregraph/` when it is not gitignored |
+
+`_meta.tree_hash` is a SHA-256 over sorted `(relative path, file bytes)` plus `.featureignore`. Content hashing means a `touch` or a checkout without edits is a no-op, and a same-size edit is still detected. `query`/`search` refuse stale results unless `--force` is passed.
+
+`_meta.status` is `ok` (everything parsed), `partial` (some files yielded no named symbols), or `empty` (no features). A syntax error is the only thing that makes the manifest unreliable, reported as `unparsed_syntax_errors > 0`. Files indexed at file granularity (tests, scripts, configs) are reported separately as `_meta.file_level_files` and do not invalidate the manifest.
+
+---
+
+## 🧠 Dependency Resolution
+
+- **Python:** AST call sites, decorator references, class bases, and dependency-injection wrappers (`Depends`, `Security`, `Body`, `Header`, `Cookie`). Import aliases (`import x as y`, `from m import a as b`) resolve to the original symbol.
+- **TypeScript / JavaScript:** call sites, JSX component tags, `extends`/`implements`, ES `import` bindings, and CommonJS `require()` bindings from the code-only view (strings and comments masked).
+- **Other languages:** call sites, inheritance, and route patterns from a lexed code-only view.
+- **Manual edges:** `@depends [ID]` / `@depends_on [ID]` add explicit edges; dangling references are reported as `unresolved_depends`.
+- **Containment guard:** a tagged method inside a tagged class does not create a fake class <-> method cycle from overlapping spans alone.
+
+Isolated features (no dependencies, no callers) are listed in `graph.md` for dead-code review.
+
+---
+
+## 🏷️ Tag Rules & Coverage
+
+Tags count only on a **real comment line**. Every parser, the annotator, and dependency inference share one lexical mask, so a tag inside a string, template literal, docstring, or block comment can never create a feature.
+
+| Language | Tag placement | Symbol window |
 | :--- | :--- | :--- |
-| **Dependency Resolution** | ❌ None or Manual only | **✅ Automated AST 2-Pass Call-Graph Inference** |
-| **Small Repo Index Size (20–50 features)** | 1MB – 5MB dense `graph.json` | **5KB – 20KB (`.featuregraph/index.json`)** |
-| **Enterprise Repo Index Size (500–5,000+ features)** | 10MB – 25MB+ | **125KB – 2MB (≈0.25–0.4 KB/feature, measured)** |
-| **Token Cost to Read Index** | ~50,000 to 500,000+ tokens | **Manifest + one category chunk ≈ 0.03–0.16 KB/feature (measured) — full index never read** |
-| **Line-Level Slicing** | ❌ File-level only | **✅ Exact Line Spans (`#Lstart-Lend`)** |
-| **Auto-Suggest & Write Tags** | ❌ Manual only | **✅ `featuregraph annotate` tag generator (lexer-guarded)** |
-| **Out-of-the-Box AI Agent Skills** | ❌ None | **✅ Auto-installs to Antigravity, Claude Code, Cursor** |
-| **Multi-Language Support** | Limited | **✅ Python, TS/JS, Go, Rust, Java, C#, PHP, Ruby, etc.** |
-| **Zero-Config Git Auto-Sync**| ❌ Manual re-runs | **✅ Instant Pre-Commit Git Hook** |
-| **Visual Architecture DAG**  | Basic | **✅ Native Mermaid Dependency Graph (`graph.md`)** |
+| Python | Comment above `def` / `class` | 6 lines above |
+| TypeScript / JS | Comment above the export | 6 lines below the tag |
+| Go, Rust, Java, C#, PHP, Ruby, Swift, Dart, Shell | Comment above the declaration | 6 lines below the tag |
 
-### 📏 Index Sizing Across Project Sizes (measured)
+### Line spans
 
-| Project | Features | Manifest (Tier 1) | Full index | One category chunk | Scan |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Small mixed test fixture (py/ts/go) | 12 | 0.9 KB | 4 KB | ~0.4 KB | 0.08 s |
-| This repository | 35 | 2 KB | 14 KB | ~1 KB (14 categories) | 0.1 s |
-| Synthetic 1,000-file repo | 1,000 | 31 KB | 254 KB | 127 KB (only 2 categories) | 0.1 s |
+- **Python:** exact, from the AST (`lineno`..`end_lineno`).
+- **TypeScript / JS:** the tag attaches to the export within 6 lines below it. The end line is found by brace-matching from the declaration's opening brace on the masked view, so braces in strings, comments, and template literals cannot close the block early. `const X = () => (` JSX arrows track balanced parentheses the same way. A fixed 35-line fallback is used only when no block brace is found (single-line or unbraced expressions).
+- **Other languages:** brace matching (or `def`/`end` counting for Ruby) from the declaration.
 
-Scaling is linear in feature count: **manifest ≈ 30–75 bytes/feature**, **full index ≈ 0.25–0.4 KB/feature**, **scan ≈ 0.1 s per 1,000 files**. Agents read the manifest plus the single category chunk they need — the full index never enters context. Uniform tags in the synthetic repo concentrate 500 features per category (a worst case); real projects spread features across more domains, shrinking chunks.
+### Untagged coverage
+
+| Source | Auto feature IDs |
+| :--- | :--- |
+| Untagged `.js` | `CJS-<path>-<symbol>` for classes, functions, arrow functions, class/prototype methods, and `exports`/`module.exports` members |
+| Untagged `.ts` / `.tsx` / `.jsx` | `TS-<path>-<symbol>` for exported declarations |
+| Untagged Django `models.py` (or any class with a Django model base) | `MODEL-<path>-<symbol>` |
+| Untagged Django `settings.py` (`UPPER_CASE` names) | `CONFIG-<path>-<symbol>`; sensitive key names (`SECRET`, `PASSWORD`, `TOKEN`, `API_KEY`, `PRIVATE_KEY`, `DATABASE_URL`, `CREDENTIAL`) are redacted and never emit values |
+| Any supported file with no named symbols | `FILE-<path>` file-level entry (counted in `_meta.file_level_files`) |
+
+Tagged files keep tag-only behavior, so adding explicit tags never churns existing IDs or inferred edges.
+
+`featuregraph annotate` suggests tags for un-annotated symbols, refuses insertion points that are not code, writes atomically, and re-parses every write; a tag that would not round-trip restores the original file.
 
 ---
 
-## 🧠 Automated AST Dependency Resolution
+## 🔐 Contract Tags & Anti-Slop Workflow
 
-FeatureGraph does **not** require manual `@depends` comments to build a real dependency graph:
+Three additional comment-only tags describe the contracts a change must not break:
 
-1. **Pass 1 (Symbol Indexing):** Scans all codebase files and maps defined functions, classes, and components to feature IDs and deterministic symbol IDs (bare when unique, path-qualified on collision).
-2. **Pass 2 (AST Call-Site Inference):** Analyzes call-sites, type references, and JSX usage inside each feature's line boundaries.
-3. **Graph Topology:** Automatically wires `depends_on` and `called_by` edges, generates Mermaid DAGs in `.featuregraph/graph.md`, and lists isolated features (no deps, no callers) for dead-code review.
-4. **Manual Overrides & Trust Checks:** `@depends` (or `@depends_on`) tags add explicit edges; dangling references are warned about. Colliding symbol names are qualified deterministically (e.g. `web.app.layout` vs `web.app.docs.layout`), and bare calls resolve through the same IDs by path affinity; equally-near ties keep all candidate IDs rather than dropping the edge.
+```python
+# @feature [BILLING-CHARGE] Charge endpoint
+# @boundary [auth, tenant]
+# @invariant Amounts stay in integer cents; never charge twice for one idempotency key.
+# @test tests/test_billing.py::test_charge_is_idempotent, tests/test_billing.py::test_amount_rounding
+@router.post("/charge")
+def charge(...):
+    ...
+```
+
+- `@boundary [a, b]` — security boundary the feature sits behind. Normalised lowercase, stored as `boundaries`.
+- `@invariant <text>` — repeatable rule to preserve. Stored under `invariants`.
+- `@test <path>::<nodeid>` — repeatable test selector (single value or comma/space separated list). Stored under `tests`.
+
+Empty values are omitted from the JSON. `featuregraph impact` reports them; `featuregraph check --strict` enforces boundaries on endpoints.
+
+**Before editing shared code:**
+
+```bash
+featuregraph impact --diff
+```
+
+Prints `touched` features, transitive `downstream` callers, `affected_endpoints`, `boundaries` crossed, `invariants` to preserve, and `tests` to run. Add `--json` for agents, or `--staged` to inspect staged changes instead of the working tree.
+
+**Before declaring a task complete:**
+
+```bash
+featuregraph check --strict
+```
+
+Exit 0 = pass, exit 1 = fail. Always fails when the index is missing, corrupt, or stale, or when there are syntax errors, unresolved `@depends`, or duplicate feature IDs. `--strict` also fails on dependency cycles and on any endpoint (`ROUTE-*` / `type: endpoint`) with no `@boundary` and no dependency on an `auth`/`admin`/`tenant`/`internal` guarded feature. Mark intentionally public routes `@boundary [public]`.
 
 ---
 
@@ -86,39 +151,19 @@ FeatureGraph does **not** require manual `@depends` comments to build a real dep
 Warnings are aggregated to one line each per scan:
 
 ```bash
-⚠ 6 file(s) with no parseable features (untagged or syntax error): src/legacy.py, … (+3 more)
+⚠ 6 file(s) with no parseable features (untagged, unreadable, or syntax error): src/legacy.py, … (+3 more)
 ⚠ 1 unresolved @depends reference(s) — no such feature: DANGLE-01 → GHOST-77
 ```
 
 ### Symbol IDs & collisions
 
-A tagged location's symbol ID is its bare symbol when unique (`validate_token`) and a deterministic path prefix on collision (`web.app.layout` vs `web.app.docs.layout`; when even the directory repeats, the full path is used, e.g. `test.bypass_matrix.1_drifted_params.processPayment`). Explicit `@feature [ID]` tags remain the canonical feature ID.
+A tagged location's symbol ID is its bare symbol when unique (`validate_token`) and a deterministic path prefix on collision (`web.app.layout` vs `web.app.docs.layout`; if the directory still repeats, the full path is used). Explicit `@feature [ID]` tags remain the canonical feature ID.
 
-`query` and `search` accept a feature ID, a qualified symbol ID, or an unambiguous bare symbol. An ambiguous bare name exits 1 and lists the candidate qualified IDs. Inferred calls use the same IDs with path affinity (same file > same directory > longest shared path); if definitions tie, all equally-near IDs are kept rather than dropped.
-
----
-
-## 🏷️ Tag Rules & Coverage Model
-
-A tag only counts on a **real comment line**. All scanners, the annotator, and dependency inference share one lexical mask, so `@feature` or exported symbols inside string literals and template literals are ignored — they can never create phantom features or get annotated.
-
-| Language | Tag placement | Symbol window |
-| :--- | :--- | :--- |
-| Python | Comment above `def` / `class` (or the docstring) | 6 lines above |
-| TypeScript / JS | Comment above the export | 6 lines below the tag |
-| Go, Rust, Java, C#, PHP, Ruby, Swift, Dart, Shell | Comment above the declaration | 6 lines below the tag |
-
-Python and auto-indexed Python/CommonJS end lines are exact; tagged TS/JS end lines use a fixed 35-line lookahead and can overshoot or clip long components.
-
-`featuregraph annotate --yes` only inserts at code positions, replaces files atomically, and re-parses every write; if a tag would not round-trip it restores the original file.
-
-**Coverage fallbacks.** Untagged `.js` files are still indexed: classes, functions, arrow functions, class/prototype methods, and `exports`/`module.exports` members become deterministic `CJS-<path>-<symbol>` features. Untagged Python models and settings are indexed too: top-level classes in `models.py` (or any class with a Django model base) become `MODEL-<path>-<symbol>`, and top-level `UPPER_CASE` assignments in `settings.py` become `CONFIG-<path>-<symbol>`. Tagged files keep tag-only behavior, so existing feature IDs and inferred edges do not churn. Any supported file that yields no symbols (shell, config, data-only modules, declaration files) gets a file-level `FILE-<path>` entry; it remains in the warning list, but counts as indexed (`unindexed_files: 0`) and is reported separately as `_meta.file_level_files`.
+`query`, `search`, and `impact` accept a feature ID, a qualified symbol ID, or an unambiguous bare symbol. An ambiguous bare name exits 1 and lists the candidate qualified IDs.
 
 ---
 
 ## ⚡ Fast AST Feature Search
-
-Search symbols and line ranges in <50ms without bloating your context window:
 
 ```bash
 featuregraph search "parser"
@@ -133,12 +178,11 @@ featuregraph query layout                # ambiguous -> exit 1 + candidate IDs
 
 ## 🚀 Installation & Quickstart
 
-### 1. Install via pip / uv (Direct from GitHub)
+### 1. Install via pip / uv (direct from GitHub)
 ```bash
-# Install with pip:
 pip install git+https://github.com/Pakheria/featuregraph.git
 
-# Or install globally as an isolated CLI tool with uv:
+# Or install as an isolated CLI tool:
 uv tool install git+https://github.com/Pakheria/featuregraph.git
 ```
 
@@ -147,34 +191,27 @@ uv tool install git+https://github.com/Pakheria/featuregraph.git
 cd your-project
 featuregraph init
 ```
-*This command:*
-- Scans your codebase and generates `.featuregraph/index.json` & `.featuregraph/graph.md`
-- Creates the **`AGENTS.md` AI Circuit-Breaker Constitution**
-- Installs the workspace AI agent skill (`.agents/skills/featuregraph/SKILL.md`)
-- Installs the `.git/hooks/pre-commit` hook (if in a git repository)
 
-All artifacts are kept inside a clean `.featuregraph/` directory to prevent cluttering your repository root; agent integration lives in `AGENTS.md` and `.agents/skills/featuregraph/`.
+This command:
+- scans the codebase and writes `.featuregraph/manifest.json`, `.featuregraph/categories/`, `.featuregraph/index.json`, `.featuregraph/graph.md`
+- creates or extends the **`AGENTS.md`** short-circuit directive
+- installs the workspace agent skill at `.agents/skills/featuregraph/SKILL.md`
+- installs `.git/hooks/pre-commit` when no foreign pre-commit hook exists
 
-### 3. Install Global AI Agent Skills (Multi-IDE / Multi-CLI)
+The hook rescans on commit, skips when unstaged or untracked changes are present, and stages `.featuregraph/` only when `git check-ignore` says it is not ignored. It never force-adds a gitignored directory.
+
+### 3. Install Global Agent Skills
 ```bash
 featuregraph skill --global
 ```
-*Installs the `/featuregraph` skill out-of-the-box across your environment:*
-- **Google Antigravity & Gemini CLI** (`~/.gemini/config/skills/featuregraph/SKILL.md`)
-- **Anthropic Claude Code** (`~/.claude/skills/featuregraph/SKILL.md`)
-- **Cursor IDE** (`~/.cursor/skills/featuregraph/SKILL.md`)
-- **OpenCode** (`~/.config/opencode/skills/featuregraph/SKILL.md`)
-- **Shared agent config** (`~/.agents/skills/featuregraph/SKILL.md`)
+
+Targets: `~/.agents`, `~/.gemini/config`, `~/.claude/skills`, `~/.cursor/skills`, `~/.config/opencode/skills`.
 
 ---
 
-## 🌐 Multi-Language Support & Auto-Annotation
+## 🌐 Multi-Language Support
 
-FeatureGraph supports **Python, TypeScript, JavaScript, Go, Rust, Java, Kotlin, C#, C/C++, PHP, Ruby, Swift, Dart, and Shell**.
-
-### Supported Language Matrix
-
-| Language | Extensions | Comment Style |
+| Language | Extensions | Comment style |
 | :--- | :--- | :--- |
 | **Python** | `.py` | `# @feature [ID] Name` |
 | **TypeScript / JavaScript** | `.ts`, `.tsx`, `.js`, `.jsx` | `// @feature [ID] Name` |
@@ -188,26 +225,16 @@ FeatureGraph supports **Python, TypeScript, JavaScript, Go, Rust, Java, Kotlin, 
 | **Swift / Dart** | `.swift`, `.dart` | `// @feature [ID] Name` |
 | **Shell** | `.sh`, `.bash`, `.zsh` | `# @feature [ID] Name` |
 
-### Auto-Annotating Existing Codebases
-If your project is un-annotated, let FeatureGraph suggest and insert tags automatically:
-
-```bash
-# Preview suggested tags without touching files (dry-run)
-featuregraph annotate --dry-run
-
-# Write suggested @feature tags into source files
-featuregraph annotate --yes
-```
+Go double-quoted strings honour backslash escapes; backtick raw strings do not. The lexer handles both, so `\"` inside a Go string never leaks a fake comment.
 
 ---
 
-## 🛠️ CLI Reference & Commands
+## 🛠️ CLI Reference
 
 ```bash
-# Show all commands and options
 featuregraph --help
 
-# Initialize repository, pre-commit hook, AGENTS.md constitution & workspace skill
+# Initialize repo, pre-commit hook, AGENTS.md directive and workspace skill
 featuregraph init
 
 # Auto-suggest and write @feature tags for un-annotated symbols
@@ -215,21 +242,31 @@ featuregraph annotate --dry-run
 featuregraph annotate --yes
 featuregraph annotate --dir ./src --limit 50 --yes
 
-# Scan codebase, resolve AST call-graph dependencies & update graphs
+# Scan codebase, infer call edges, rebuild the 2-tier index
 featuregraph scan
 featuregraph scan --dir ./my-project --json index.json --md GRAPH.md --quiet
 
-# Query exact lines and dependencies for a specific feature ID
+# Query exact lines and dependencies for a feature or symbol ID
 featuregraph query AUTH-01
-featuregraph query AUTH-01 --json            # machine-readable output (agents / CI)
+featuregraph query AUTH-01 --json
 featuregraph search "parser" --dir ./app --json
 
-# Install or print AI agent skills
-featuregraph skill --install         # install workspace skill (.agents/skills/featuregraph)
-featuregraph skill --global          # install globally (~/.agents, ~/.gemini, ~/.claude, ~/.cursor, ~/.config/opencode)
-featuregraph skill --show            # output SKILL.md definition
+# Blast radius before editing shared code
+featuregraph impact AUTH-01
+featuregraph impact --diff
+featuregraph impact --staged --json
 
-# Manage automated pre-commit hook
+# Enforcement gate (exit 0 = pass, 1 = fail)
+featuregraph check
+featuregraph check --strict
+featuregraph check --strict --rescan --json
+
+# Agent skills
+featuregraph skill --install
+featuregraph skill --global
+featuregraph skill --show
+
+# Pre-commit hook
 featuregraph hook --install
 featuregraph hook --uninstall
 ```
@@ -238,13 +275,14 @@ featuregraph hook --uninstall
 
 ## 🤖 AI Agent Integration Protocol
 
-When using FeatureGraph with AI coding agents (Antigravity, Claude Code, Gemini CLI, Cursor):
-
-1. **Auto-Discovery**: Agents discover the `/featuregraph` skill either from the repository (`.agents/skills/`) or their global configuration.
-2. **Circuit-Breaker Directive**: `AGENTS.md` instructs the agent to read `.featuregraph/manifest.json` on turn 1 rather than performing expensive recursive directory listings.
-3. **Exact Line Slicing**: The agent reads **only** the target feature's `#Lstart-Lend` span, preventing hallucinations and accidental deletion of cross-cutting invariants.
+1. **Auto-discovery:** agents find the `/featuregraph` skill in `.agents/skills/` or their global config.
+2. **Short-circuit directive:** `AGENTS.md` tells the agent to read `.featuregraph/manifest.json` instead of walking the tree.
+3. **Exact slices:** the agent reads only the target `#Lstart-Lend` span.
+4. **Impact before edit:** `featuregraph impact --diff` names the callers, endpoints, boundaries, invariants, and tests at risk.
+5. **Gate before done:** `featuregraph check --strict` plus the reported tests.
 
 ---
 
 ## 📄 License
+
 MIT © [ProximaLink](https://proximalink.pk) / [Faizan Haroon](https://github.com/Pakheria)

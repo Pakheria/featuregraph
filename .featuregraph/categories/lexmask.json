@@ -9,8 +9,8 @@
       {
         "file": "featuregraph/core/lexmask.py",
         "lines": [
-          85,
-          227
+          90,
+          232
         ],
         "symbol": "classify",
         "symbol_id": "classify",

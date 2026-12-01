@@ -306,7 +306,38 @@ class DependencyResolver:
         else:
             self._resolve_tokens(content, features_in_file, results, file_path, lexmask.lang_for_suffix(ext))
 
+        self._drop_containment_edges(results, features_in_file)
         return results
+
+    @staticmethod
+    def _drop_containment_edges(
+        results: dict[str, set[str]], features_in_file: list[dict[str, Any]]
+    ) -> None:
+        """Never wire a feature to the feature whose span encloses it (same file).
+
+        A tagged method lives inside a tagged class body, so every call inside the
+        method also falls inside the class span. Keeping those edges creates a fake
+        class <-> method cycle that is pure span overlap, not a real dependency.
+        """
+        spans = {
+            feat["feature_id"]: (feat["start_line"], feat["end_line"])
+            for feat in features_in_file
+        }
+        for feat_id, deps in results.items():
+            outer = spans.get(feat_id)
+            if not outer:
+                continue
+            for dep in list(deps):
+                inner = spans.get(dep)
+                if not inner or inner == outer:
+                    continue
+                encloses = (
+                    outer[0] <= inner[0] and inner[1] <= outer[1]
+                ) or (
+                    inner[0] <= outer[0] and outer[1] <= inner[1]
+                )
+                if encloses:
+                    deps.discard(dep)
 
     def _resolve_python(
         self, content: str, features_in_file: list[dict[str, Any]], results: dict[str, set[str]],

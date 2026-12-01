@@ -3,7 +3,11 @@ from pathlib import Path
 from typing import Any
 
 from . import lexmask
-from .tags import DEPENDS_TAG_REGEX, FEATURE_TAG_REGEX
+from .tags import (
+    DEPENDS_TAG_REGEX,
+    FEATURE_TAG_REGEX,
+    extract_contract_tags,
+)
 
 # Tags are only honoured on comment lines; the comment mask rejects string/template text
 COMMENT_LINE_REGEX = re.compile(r"^[ \t]*(?://|/\*|\*|#)")
@@ -308,10 +312,12 @@ class TypeScriptFeatureParser:
                         code_lines, sym_idx, min(idx + TS_END_LINE_LOOKAHEAD, len(lines))
                     )
 
-                    dep_match = DEPENDS_TAG_REGEX.search("\n".join(comment_lines[max(0, idx - 2):min(len(lines), idx + 3)]))
+                    context = "\n".join(comment_lines[max(0, idx - 2):min(len(lines), idx + 3)])
+                    dep_match = DEPENDS_TAG_REGEX.search(context)
                     deps = []
                     if dep_match:
                         deps = [d.strip().strip("[]") for d in dep_match.group(1).split(",") if d.strip()]
+                    contract = extract_contract_tags(context)
 
                     results.append({
                         "feature_id": feat_id,
@@ -321,7 +327,8 @@ class TypeScriptFeatureParser:
                         "start_line": idx,
                         "end_line": end_line,
                         "depends_on": deps,
-                        "file": str(file_path)
+                        "file": str(file_path),
+                        **contract,
                     })
 
         except (UnicodeDecodeError, OSError):
