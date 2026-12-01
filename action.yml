@@ -1,0 +1,65 @@
+name: "FeatureGraph Strict Gate"
+description: "Run FeatureGraph AST index freshness and strict contract checks in GitHub Actions."
+author: "Pakheria"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  dir:
+    description: "Project root directory containing .featuregraph/"
+    required: false
+    default: "."
+  strict:
+    description: "Fail on dependency cycles and unguarded API endpoints"
+    required: false
+    default: "true"
+  rescan:
+    description: "Run a fresh scan before checking"
+    required: false
+    default: "true"
+  json:
+    description: "Emit machine-readable JSON output"
+    required: false
+    default: "false"
+  version:
+    description: "Optional featuregraph-cli version pin (e.g. 0.1.1); defaults to latest on PyPI"
+    required: false
+    default: ""
+  python-version:
+    description: "Python version to use (3.10+)"
+    required: false
+    default: "3.12"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install featuregraph-cli
+      shell: bash
+      env:
+        FG_VERSION: ${{ inputs.version }}
+      run: |
+        if [ -n "$FG_VERSION" ]; then
+          pip install --quiet "featuregraph-cli==${FG_VERSION}"
+        else
+          pip install --quiet featuregraph-cli
+        fi
+
+    - name: Run FeatureGraph check
+      shell: bash
+      env:
+        FG_DIR: ${{ inputs.dir }}
+        FG_STRICT: ${{ inputs.strict }}
+        FG_RESCAN: ${{ inputs.rescan }}
+        FG_JSON: ${{ inputs.json }}
+      run: |
+        args=(check --dir "$FG_DIR")
+        [ "$FG_STRICT" = "true" ] && args+=(--strict)
+        [ "$FG_RESCAN" = "true" ] && args+=(--rescan)
+        [ "$FG_JSON" = "true" ] && args+=(--json)
+        featuregraph "${args[@]}"

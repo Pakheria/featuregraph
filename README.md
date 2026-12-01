@@ -3,6 +3,7 @@
 > **AST-indexed feature topology maps for AI coding agents: exact line spans, inferred call edges, and a contract gate for changes. Zero runtime dependencies.**
 
 [![PyPI version](https://img.shields.io/pypi/v/featuregraph-cli.svg)](https://pypi.org/project/featuregraph-cli/)
+[![CI](https://github.com/Pakheria/featuregraph/actions/workflows/ci.yml/badge.svg)](https://github.com/Pakheria/featuregraph/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Pakheria/featuregraph/blob/main/LICENSE)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue)](https://github.com/Pakheria/featuregraph/blob/main/pyproject.toml)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Pakheria%2Ffeaturegraph-black?logo=github)](https://github.com/Pakheria/featuregraph)
@@ -296,18 +297,34 @@ featuregraph hook --uninstall
 
 ---
 
-## 🔄 CI Gate (GitHub Actions)
+## 🔄 CI Gate (GitHub Actions & Pre-Commit)
 
-Drop FeatureGraph into pull requests to block stale indexes, broken `@depends`, cycles, and unguarded endpoints:
+Drop FeatureGraph into pull requests with the reusable GitHub Action to block stale indexes, broken `@depends`, cycles, and unguarded endpoints:
 
 ```yaml
-- name: FeatureGraph security gate
-  run: |
-    pip install featuregraph-cli
-    featuregraph check --rescan --strict
+- uses: Pakheria/featuregraph@main
+  with:
+    strict: "true"
+    rescan: "true"
+```
+
+Or wire it into [pre-commit](https://pre-commit.com/) via `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/Pakheria/featuregraph
+    rev: main
+    hooks:
+      - id: featuregraph-check-strict
 ```
 
 Want to try `impact` and `check --strict` in 10 seconds? See [`examples/fastapi-react-demo/`](https://github.com/Pakheria/featuregraph/tree/main/examples/fastapi-react-demo).
+
+---
+
+## 🤝 Contributing & Security
+
+Contributions are welcome — check [`CONTRIBUTING.md`](https://github.com/Pakheria/featuregraph/blob/main/CONTRIBUTING.md) and our [`good first issue`](https://github.com/Pakheria/featuregraph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) list. Report security issues privately per [`SECURITY.md`](https://github.com/Pakheria/featuregraph/blob/main/SECURITY.md).
 
 ---
 

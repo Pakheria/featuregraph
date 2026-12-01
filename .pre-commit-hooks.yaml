@@ -1,0 +1,15 @@
+- id: featuregraph-check
+  name: FeatureGraph Check
+  description: Verify FeatureGraph index freshness, parse health, and @depends contracts.
+  entry: featuregraph check --rescan
+  language: python
+  pass_filenames: false
+  always_run: true
+
+- id: featuregraph-check-strict
+  name: FeatureGraph Strict Security Gate
+  description: Verify FeatureGraph index health plus strict cycle and unguarded-endpoint rules.
+  entry: featuregraph check --rescan --strict
+  language: python
+  pass_filenames: false
+  always_run: true

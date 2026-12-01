@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest a parser improvement, CLI flag, or CI integration
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or workflow gap
+      description: What are you trying to do with FeatureGraph or your AI coding agent?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the CLI behavior, output format, or integration you'd like to see.
+    validations:
+      required: true
