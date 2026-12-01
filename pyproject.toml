@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "featuregraph"
+name = "featuregraph-cli"
 version = "0.1.0"
 description = "Token-efficient, AST-indexed feature topology map for AI coding agents to eliminate AI amnesia."
 readme = "README.md"

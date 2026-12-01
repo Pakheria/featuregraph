@@ -2,6 +2,7 @@
 
 > **AST-indexed feature topology maps for AI coding agents: exact line spans, inferred call edges, and a contract gate for changes. Zero runtime dependencies.**
 
+[![PyPI version](https://img.shields.io/pypi/v/featuregraph-cli.svg)](https://pypi.org/project/featuregraph-cli/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue)](pyproject.toml)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Pakheria%2Ffeaturegraph-black?logo=github)](https://github.com/Pakheria/featuregraph)
@@ -187,12 +188,15 @@ featuregraph query layout                # ambiguous -> exit 1 + candidate IDs
 
 ## 🚀 Installation & Quickstart
 
-### 1. Install via pip / uv (direct from GitHub)
+### 1. Install via pip / uv (PyPI)
 ```bash
-pip install git+https://github.com/Pakheria/featuregraph.git
+pip install featuregraph-cli
 
 # Or install as an isolated CLI tool:
-uv tool install git+https://github.com/Pakheria/featuregraph.git
+uv tool install featuregraph-cli
+
+# Or run without installing:
+uvx --from featuregraph-cli featuregraph check --rescan --strict
 ```
 
 ### 2. Initialize in Your Repository
@@ -299,7 +303,7 @@ Drop FeatureGraph into pull requests to block stale indexes, broken `@depends`, 
 ```yaml
 - name: FeatureGraph security gate
   run: |
-    pip install git+https://github.com/Pakheria/featuregraph.git
+    pip install featuregraph-cli
     featuregraph check --rescan --strict
 ```
 

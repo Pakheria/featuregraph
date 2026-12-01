@@ -62,7 +62,7 @@ This skill is installed automatically when you run `featuregraph init` or `featu
 
 To install manually:
 ```bash
-pip install git+https://github.com/Pakheria/featuregraph.git
+pip install featuregraph-cli
 featuregraph skill --global
 ```
 
