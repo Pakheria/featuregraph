@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 authors = [
     { name = "ProximaLink", email = "faizan@proximalink.pk" },
-    { name = "Faizan Haroon", email = "faizanharoon@hotmail.com" }
+    { name = "Pakheria", email = "faizan@proximalink.pk" }
 ]
 keywords = [
     "ai", "llm", "context-window", "ast", "feature-graph",
@@ -58,6 +58,7 @@ exclude = [
   "/.featuregraph",
   "/.pytest_cache",
   "/.ruff_cache",
+  "/assets",
   "/demo",
   "/dist",
   "/graphify-out",

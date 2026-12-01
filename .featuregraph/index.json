@@ -2,11 +2,11 @@
   "_meta": {
     "generator": "featuregraph",
     "version": "0.1.0",
-    "total_features": 59,
-    "tree_hash": "b9a06b2f363cb411858e420781775f667404a9e23386462537fb15328f7983bd",
+    "total_features": 65,
+    "tree_hash": "1475594c574ba9edffd37636b97eb3577cda2ffc40d9696eecd01d4256d30e68",
     "status": "partial",
-    "total_files": 37,
-    "indexed_files": 37,
+    "total_files": 41,
+    "indexed_files": 41,
     "unindexed_files": 0,
     "unparsed_syntax_errors": 0,
     "file_level_files": 23,
@@ -16,6 +16,142 @@
     "instruction": "Inspect [locations] for exact #Lstart-Lend before reading source code. Check [depends_on] to preserve cross-cutting invariants."
   },
   "features": {
+    "DEMO-AUTH": {
+      "name": "Admin JWT session gate",
+      "called_by": [
+        "DEMO-CHARGE-ROUTE",
+        "DEMO-EXPORT-ROUTE"
+      ],
+      "boundaries": [
+        "auth",
+        "admin"
+      ],
+      "invariants": [
+        "Never trust client-supplied role headers; verify signed session claims."
+      ],
+      "tests": [
+        "tests/test_auth.py::test_require_admin_rejects_non_admin"
+      ],
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/api/auth.py",
+          "lines": [
+            5,
+            8
+          ],
+          "symbol": "require_admin",
+          "symbol_id": "require_admin",
+          "type": "function"
+        }
+      ]
+    },
+    "DEMO-BILLING": {
+      "name": "Charge tenant account",
+      "called_by": [
+        "DEMO-CHARGE-ROUTE"
+      ],
+      "boundaries": [
+        "auth",
+        "tenant"
+      ],
+      "invariants": [
+        "Amounts stay in integer cents; idempotency_key prevents double-charging."
+      ],
+      "tests": [
+        "tests/test_billing.py::test_charge_is_idempotent"
+      ],
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/api/billing.py",
+          "lines": [
+            5,
+            8
+          ],
+          "symbol": "charge_account",
+          "symbol_id": "charge_account",
+          "type": "function"
+        }
+      ]
+    },
+    "DEMO-HEALTH": {
+      "name": "Health check",
+      "boundaries": [
+        "public"
+      ],
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/api/routes.py",
+          "lines": [
+            23,
+            24
+          ],
+          "symbol": "health",
+          "symbol_id": "health",
+          "type": "endpoint"
+        }
+      ]
+    },
+    "DEMO-CHARGE-ROUTE": {
+      "name": "Billing charge endpoint",
+      "depends_on": [
+        "DEMO-AUTH",
+        "DEMO-BILLING"
+      ],
+      "called_by": [
+        "DEMO-UI-BILLING"
+      ],
+      "tests": [
+        "tests/test_routes.py::test_post_charge_requires_admin"
+      ],
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/api/routes.py",
+          "lines": [
+            30,
+            31
+          ],
+          "symbol": "post_charge",
+          "symbol_id": "post_charge",
+          "type": "endpoint"
+        }
+      ]
+    },
+    "DEMO-EXPORT-ROUTE": {
+      "name": "Export users endpoint",
+      "depends_on": [
+        "DEMO-AUTH"
+      ],
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/api/routes.py",
+          "lines": [
+            36,
+            37
+          ],
+          "symbol": "export_users",
+          "symbol_id": "export_users",
+          "type": "endpoint"
+        }
+      ]
+    },
+    "DEMO-UI-BILLING": {
+      "name": "Billing charge button",
+      "depends_on": [
+        "DEMO-CHARGE-ROUTE"
+      ],
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/web/BillingCard.tsx",
+          "lines": [
+            1,
+            8
+          ],
+          "symbol": "BillingCard",
+          "symbol_id": "BillingCard",
+          "type": "component"
+        }
+      ]
+    },
     "FILE-FEATUREGRAPH-INIT-PY": {
       "name": "File featuregraph/__init__.py",
       "category": "file_index",

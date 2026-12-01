@@ -6,6 +6,8 @@
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue)](pyproject.toml)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Pakheria%2Ffeaturegraph-black?logo=github)](https://github.com/Pakheria/featuregraph)
 
+![FeatureGraph Demo — impact & strict security gate](assets/demo.gif)
+
 ---
 
 ## 🎯 The Problem
@@ -287,6 +289,21 @@ featuregraph hook --uninstall
 3. **Exact slices:** the agent reads only the target `#Lstart-Lend` span.
 4. **Impact before and after edit:** `featuregraph impact <feature_id>` names the callers, endpoints, boundaries, invariants, and tests at risk before editing; `featuregraph impact --diff` verifies the blast radius afterwards.
 5. **Gate before done:** `featuregraph check --strict` plus the reported tests.
+
+---
+
+## 🔄 CI Gate (GitHub Actions)
+
+Drop FeatureGraph into pull requests to block stale indexes, broken `@depends`, cycles, and unguarded endpoints:
+
+```yaml
+- name: FeatureGraph security gate
+  run: |
+    pip install git+https://github.com/Pakheria/featuregraph.git
+    featuregraph check --rescan --strict
+```
+
+Want to try `impact` and `check --strict` in 10 seconds? See [`examples/fastapi-react-demo/`](examples/fastapi-react-demo/README.md).
 
 ---
 

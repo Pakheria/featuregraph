@@ -2,18 +2,18 @@
   "_meta": {
     "generator": "featuregraph",
     "version": "0.1.0",
-    "total_features": 59,
-    "tree_hash": "b9a06b2f363cb411858e420781775f667404a9e23386462537fb15328f7983bd",
+    "total_features": 65,
+    "tree_hash": "1475594c574ba9edffd37636b97eb3577cda2ffc40d9696eecd01d4256d30e68",
     "status": "partial",
-    "total_files": 37,
-    "indexed_files": 37,
+    "total_files": 41,
+    "indexed_files": 41,
     "unindexed_files": 0,
     "unparsed_syntax_errors": 0,
     "file_level_files": 23,
     "cycles": 0,
     "duplicate_ids": 0,
     "unresolved_depends": 0,
-    "total_categories": 15,
+    "total_categories": 16,
     "instruction": "Read this manifest to find the category, then read only .featuregraph/categories/<category>.json for exact lines (#Lstart-Lend)."
   },
   "categories": {
@@ -26,6 +26,14 @@
     },
     "cli": {
       "CLI-01": "Main"
+    },
+    "demo": {
+      "DEMO-AUTH": "Admin JWT session gate",
+      "DEMO-BILLING": "Charge tenant account",
+      "DEMO-CHARGE-ROUTE": "Billing charge endpoint",
+      "DEMO-EXPORT-ROUTE": "Export users endpoint",
+      "DEMO-HEALTH": "Health check",
+      "DEMO-UI-BILLING": "Billing charge button"
     },
     "dep_resolver": {
       "DEP_RESOLVER-01": "Dependency Resolver",

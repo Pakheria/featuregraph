@@ -31,6 +31,10 @@ graph TD
     CLI-01["CLI-01: Main"] --> SCANNER-02
     CLI-01["CLI-01: Main"] --> SCANNER-03
     CLI-01["CLI-01: Main"] --> SKILL-01
+    DEMO-CHARGE-ROUTE["DEMO-CHARGE-ROUTE: Billing charge endpoint"] --> DEMO-AUTH
+    DEMO-CHARGE-ROUTE["DEMO-CHARGE-ROUTE: Billing charge endpoint"] --> DEMO-BILLING
+    DEMO-EXPORT-ROUTE["DEMO-EXPORT-ROUTE: Export users endpoint"] --> DEMO-AUTH
+    DEMO-UI-BILLING["DEMO-UI-BILLING: Billing charge button"] --> DEMO-CHARGE-ROUTE
     JSON_FORMATT-03["JSON_FORMATT-03: Write to file"] --> JSON_FORMATT-02
     MARKDOWN_FOR-03["MARKDOWN_FOR-03: Write to file"] --> MARKDOWN_FOR-02
     PARSER_GENERIC-01["PARSER_GENERIC-01: Generic Feature Parser"] --> LEXMASK-01
@@ -46,10 +50,6 @@ graph TD
     SCANNER-03["SCANNER-03: Scan"] --> DEP_RESOLVER-03
     SCANNER-03["SCANNER-03: Scan"] --> GRAPH-01
     SCANNER-03["SCANNER-03: Scan"] --> GRAPH-02
-    SCANNER-03["SCANNER-03: Scan"] --> GRAPH-05
-    TEST_SCANNER-01["TEST_SCANNER-01: Test graph dependencies"] --> GRAPH-01
-    TEST_SCANNER-01["TEST_SCANNER-01: Test graph dependencies"] --> GRAPH-02
-    TEST_SCANNER-01["TEST_SCANNER-01: Test graph dependencies"] --> GRAPH-04
 ```
 
 ---
@@ -63,6 +63,12 @@ graph TD
 | **`ANNOTATOR-04`** | **Apply suggestions** | — | `[LEXMASK-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L372-L442`](featuregraph/core/annotator.py#L372-L442) |
 | **`ANNOTATOR-05`** | **Collect suggestions** | — | `[ANNOTATOR-02]` `[ANNOTATOR-03]` `[PARSER_GENERIC-01]` `[SCANNER-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L450-L491`](featuregraph/core/annotator.py#L450-L491) |
 | **`CLI-01`** | **Main** | — | `[ANNOTATOR-04]` `[ANNOTATOR-05]` `[GIT_HOOK-01]` `[GIT_HOOK-02]` `[GIT_HOOK-03]` `[GRAPH-04]` `[JSON_FORMATT-01]` `[JSON_FORMATT-03]` `[MARKDOWN_FOR-01]` `[MARKDOWN_FOR-03]` `[SCANNER-01]` `[SCANNER-02]` `[SCANNER-03]` `[SKILL-01]` | — | [`featuregraph/cli.py#L213-L755`](featuregraph/cli.py#L213-L755) |
+| **`DEMO-AUTH`** | **Admin JWT session gate** | — | — | `[DEMO-CHARGE-ROUTE]` `[DEMO-EXPORT-ROUTE]` | [`examples/fastapi-react-demo/api/auth.py#L5-L8`](examples/fastapi-react-demo/api/auth.py#L5-L8) |
+| **`DEMO-BILLING`** | **Charge tenant account** | — | — | `[DEMO-CHARGE-ROUTE]` | [`examples/fastapi-react-demo/api/billing.py#L5-L8`](examples/fastapi-react-demo/api/billing.py#L5-L8) |
+| **`DEMO-CHARGE-ROUTE`** | **Billing charge endpoint** | — | `[DEMO-AUTH]` `[DEMO-BILLING]` | `[DEMO-UI-BILLING]` | [`examples/fastapi-react-demo/api/routes.py#L30-L31`](examples/fastapi-react-demo/api/routes.py#L30-L31) |
+| **`DEMO-EXPORT-ROUTE`** | **Export users endpoint** | — | `[DEMO-AUTH]` | — | [`examples/fastapi-react-demo/api/routes.py#L36-L37`](examples/fastapi-react-demo/api/routes.py#L36-L37) |
+| **`DEMO-HEALTH`** | **Health check** | — | — | — | [`examples/fastapi-react-demo/api/routes.py#L23-L24`](examples/fastapi-react-demo/api/routes.py#L23-L24) |
+| **`DEMO-UI-BILLING`** | **Billing charge button** | — | `[DEMO-CHARGE-ROUTE]` | — | [`examples/fastapi-react-demo/web/BillingCard.tsx#L1-L8`](examples/fastapi-react-demo/web/BillingCard.tsx#L1-L8) |
 | **`DEP_RESOLVER-01`** | **Dependency Resolver** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/dependency_resolver.py#L183-L480`](featuregraph/core/dependency_resolver.py#L183-L480) |
 | **`DEP_RESOLVER-02`** | **Register symbols** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/dependency_resolver.py#L196-L216`](featuregraph/core/dependency_resolver.py#L196-L216) |
 | **`DEP_RESOLVER-03`** | **Resolve dependencies for file** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/dependency_resolver.py#L286-L310`](featuregraph/core/dependency_resolver.py#L286-L310) |
@@ -116,7 +122,7 @@ graph TD
 | **`TEST_SCANNER-01`** | **Test graph dependencies** | — | `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-04]` | — | [`tests/test_scanner.py#L10-L18`](tests/test_scanner.py#L10-L18) |
 | **`TEST_SCANNER-02`** | **Test orphan detection** | — | `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-03]` | — | [`tests/test_scanner.py#L21-L24`](tests/test_scanner.py#L21-L24) |
 | **`TEST_SCANNER-03`** | **Test duplicate ID warning** | — | `[GRAPH-01]` `[GRAPH-02]` | — | [`tests/test_scanner.py#L27-L46`](tests/test_scanner.py#L27-L46) |
-**Isolated features** (no dependencies, no dependents — verify intent): `FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY`, `FILE-FEATUREGRAPH-CORE-TAGS-PY`, `FILE-FEATUREGRAPH-INIT-PY`, `FILE-FEATUREGRAPH-SKILLS-INIT-PY`, `FILE-TESTS-TEST-ANNOTATOR-PY`, `FILE-TESTS-TEST-CJS-COVERAGE-PY`, `FILE-TESTS-TEST-CLI-JSON-PY`, `FILE-TESTS-TEST-DEPENDENCY-RESOLVER-PY`, `FILE-TESTS-TEST-FRESHNESS-MANIFEST-PY`, `FILE-TESTS-TEST-GIT-HOOK-PY` (+17 more)
+**Isolated features** (no dependencies, no dependents — verify intent): `DEMO-HEALTH`, `FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY`, `FILE-FEATUREGRAPH-CORE-TAGS-PY`, `FILE-FEATUREGRAPH-INIT-PY`, `FILE-FEATUREGRAPH-SKILLS-INIT-PY`, `FILE-TESTS-TEST-ANNOTATOR-PY`, `FILE-TESTS-TEST-CJS-COVERAGE-PY`, `FILE-TESTS-TEST-CLI-JSON-PY`, `FILE-TESTS-TEST-DEPENDENCY-RESOLVER-PY`, `FILE-TESTS-TEST-FRESHNESS-MANIFEST-PY` (+18 more)
 
 ---
 

@@ -22,3 +22,5 @@ jobs:
         run: ruff check featuregraph tests
       - name: test
         run: python -m pytest -q
+      - name: featuregraph gate
+        run: featuregraph check --rescan --strict
