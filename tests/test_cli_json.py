@@ -12,6 +12,18 @@ from featuregraph.core.scanner import WorkspaceScanner
 from featuregraph.formatters.json_formatter import JSONFormatter
 
 
+def _run(argv):
+    out, err = io.StringIO(), io.StringIO()
+    with patch.object(sys, "argv", ["featuregraph", *argv]), \
+            redirect_stdout(out), redirect_stderr(err):
+        try:
+            main()
+            code = 0
+        except SystemExit as exc:
+            code = exc.code or 0
+    return code, out.getvalue(), err.getvalue()
+
+
 class TestCliJson(unittest.TestCase):
     def _make_project(self, root: Path):
         (root / "a.py").write_text("# @feature [AUTH-01] Auth gate\ndef auth(): pass\n")
@@ -59,6 +71,52 @@ class TestCliJson(unittest.TestCase):
 
             results = json.loads(out.getvalue())
             self.assertTrue(any(r["id"] == "AUTH-01" for r in results))
+
+
+class TestCorruptIndexAndAnnotate(unittest.TestCase):
+    def test_query_corrupt_index_exits_with_error(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            fg_dir = root / ".featuregraph"
+            fg_dir.mkdir()
+            (fg_dir / "index.json").write_text('{"features":')
+
+            code, out, err = _run(["query", "AUTH-01", "--dir", str(root)])
+            self.assertEqual(code, 1)
+            self.assertIn("corrupt index", err)
+            self.assertNotIn("AUTH-01", out)
+
+    def test_search_corrupt_manifest_exits_with_error(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            fg_dir = root / ".featuregraph"
+            fg_dir.mkdir()
+            (fg_dir / "manifest.json").write_text("{not json")
+
+            code, _, err = _run(["search", "auth", "--dir", str(root)])
+            self.assertEqual(code, 1)
+            self.assertIn("corrupt index", err)
+
+    def test_annotate_dry_run_wins_over_yes(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            src = root / "calc.py"
+            src.write_text("def add(a, b):\n    return a + b\n")
+
+            code, out, err = _run(["annotate", "--dir", str(root), "--dry-run", "--yes"])
+            self.assertEqual(code, 0, err)
+            self.assertIn("Dry-run mode", out)
+            self.assertNotIn("@feature", src.read_text())
+
+    def test_annotate_yes_writes_tags(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            src = root / "calc.py"
+            src.write_text("def add(a, b):\n    return a + b\n")
+
+            code, _, err = _run(["annotate", "--dir", str(root), "--yes"])
+            self.assertEqual(code, 0, err)
+            self.assertIn("# @feature [CALC-ADD] Add", src.read_text())
 
 
 if __name__ == "__main__":

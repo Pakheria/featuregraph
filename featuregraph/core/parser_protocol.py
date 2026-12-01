@@ -9,10 +9,10 @@ method collections.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 
 @runtime_checkable
 class FeatureParser(Protocol):
-    def parse_file(self, file_path: Path) -> List[Dict[str, Any]]:  # pragma: no cover - protocol
+    def parse_file(self, file_path: Path) -> list[dict[str, Any]]:  # pragma: no cover - protocol
         ...

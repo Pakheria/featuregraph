@@ -1,10 +1,10 @@
 import shutil
 import subprocess
-import unittest
 import tempfile
+import unittest
 from pathlib import Path
 
-from featuregraph.hooks.git_hook import GitHookManager, HOOK_MARKER, HOOK_SCRIPT
+from featuregraph.hooks.git_hook import HOOK_MARKER, HOOK_SCRIPT, GitHookManager
 
 
 class TestGitHookManager(unittest.TestCase):
@@ -63,6 +63,12 @@ class TestGitHookManager(unittest.TestCase):
     def test_hook_skips_dirty_worktree(self):
         self.assertIn("git diff --quiet", HOOK_SCRIPT)
         self.assertIn("git ls-files --others --exclude-standard", HOOK_SCRIPT)
+
+    def test_hook_never_force_adds_featuregraph(self):
+        """A gitignored .featuregraph/ must never be force-committed by the hook."""
+        self.assertNotIn("git add -f", HOOK_SCRIPT)
+        self.assertIn("git check-ignore -q .featuregraph", HOOK_SCRIPT)
+        self.assertIn("git add .featuregraph/", HOOK_SCRIPT)
 
     @unittest.skipUnless(shutil.which("git"), "git not available")
     def test_install_respects_core_hooks_path(self):

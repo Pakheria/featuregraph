@@ -1,7 +1,13 @@
-import unittest
 import tempfile
+import unittest
 from pathlib import Path
-from featuregraph.core.annotator import collect_suggestions, apply_suggestions, _next_feat_id
+
+from featuregraph.core.annotator import (
+    _next_feat_id,
+    apply_suggestions,
+    collect_suggestions,
+)
+
 
 class TestAnnotator(unittest.TestCase):
     def test_collect_and_apply_suggestions(self):
@@ -12,12 +18,12 @@ class TestAnnotator(unittest.TestCase):
 
             suggestions = collect_suggestions(tmp_path)
             self.assertEqual(len(suggestions), 1)
-            # Deterministic ID: category=calc, slug=calc_add → CALC-CALC_ADD
+            # Deterministic ID: category=calc, symbol slug=add -> CALC-ADD
             self.assertTrue(suggestions[0].feature_id.startswith("CALC-"))
 
             written = apply_suggestions(suggestions)
             self.assertEqual(len(written), 1)
-            self.assertIn("# @feature [CALC-CALC_ADD] Add", py_file.read_text())
+            self.assertIn("# @feature [CALC-ADD] Add", py_file.read_text())
 
     def test_deterministic_ids_same_output(self):
         """Two runs on identical code produce the same feature IDs."""
@@ -30,7 +36,7 @@ class TestAnnotator(unittest.TestCase):
             sug2 = collect_suggestions(tmp_path)
 
             self.assertEqual(len(sug1), len(sug2))
-            for s1, s2 in zip(sug1, sug2):
+            for s1, s2 in zip(sug1, sug2, strict=True):
                 self.assertEqual(s1.feature_id, s2.feature_id)
                 self.assertEqual(s1.name, s2.name)
 
@@ -104,6 +110,23 @@ class TestAnnotator(unittest.TestCase):
             )
 
             self.assertEqual(collect_suggestions(root), [])
+
+    def test_tag_inserted_above_decorator(self):
+        """New tags go above the decorator, never between decorator and def."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            py_file = root / "calc.py"
+            py_file.write_text(
+                "def deco(fn):\n"
+                "    return fn\n"
+                "\n"
+                "@deco\n"
+                "def add(a, b):\n"
+                "    return a + b\n"
+            )
+
+            apply_suggestions(collect_suggestions(root))
+            self.assertIn("# @feature [CALC-ADD] Add\n@deco\ndef add", py_file.read_text())
 
 
 if __name__ == "__main__":

@@ -1,7 +1,9 @@
 import io
 import sys
 import unittest
+
 from featuregraph.core.graph import FeatureGraph
+
 
 class TestFeatureGraph(unittest.TestCase):
     # @feature [TEST_SCANNER-01] Test graph dependencies
@@ -9,7 +11,7 @@ class TestFeatureGraph(unittest.TestCase):
         g = FeatureGraph()
         g.add_feature("AUTH-01", {"name": "Auth", "depends_on": ["SEC-01"]})
         g.add_feature("SEC-01", {"name": "Firewall", "depends_on": []})
-        
+
         d = g.to_dict()
         self.assertIn("AUTH-01", d)
         self.assertIn("SEC-01", d["AUTH-01"]["depends_on"])

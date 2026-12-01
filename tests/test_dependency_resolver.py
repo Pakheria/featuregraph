@@ -1,14 +1,16 @@
 import json
-import unittest
 import tempfile
+import unittest
 from pathlib import Path
+
 from featuregraph.core.scanner import WorkspaceScanner
+
 
 class TestDependencyResolver(unittest.TestCase):
     def test_python_automated_call_graph(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_path = Path(tmpdir)
-            
+
             # File 1: Auth service
             (tmp_path / "auth.py").write_text("""# @feature [AUTH-01] Token Validator
 def validate_token(token: str) -> bool:

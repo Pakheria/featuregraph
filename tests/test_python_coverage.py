@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -122,6 +123,87 @@ class TestPythonAutoCoverage(unittest.TestCase):
             meta = scanner.scan_meta()
             self.assertEqual(meta["status"], "ok")
             self.assertEqual(meta["file_level_files"], 0)
+
+
+class TestParserHardening(unittest.TestCase):
+    def test_docstring_tags_are_not_features(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src = Path(tmpdir) / "svc.py"
+            src.write_text(
+                "def helper():\n"
+                '    """@feature [DOC-01] Nope\n'
+                "    @depends [GHOST-01]\n"
+                '    """\n'
+                "    pass\n"
+            )
+            self.assertEqual(PythonFeatureParser.parse_file(src), [])
+
+    def test_route_decorators_are_detected(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src = Path(tmpdir) / "api.py"
+            src.write_text(
+                "from fastapi import FastAPI\n"
+                "app = FastAPI()\n"
+                "@app.get('/users')\n"
+                "def list_users(): pass\n"
+                "@router.post('/items')\n"
+                "def create_item(): pass\n"
+            )
+            items = PythonFeatureParser.parse_file(src)
+            self.assertEqual(
+                [item["feature_id"] for item in items if item["type"] == "endpoint"],
+                ["ROUTE-LIST_USERS", "ROUTE-CREATE_ITEM"],
+            )
+
+    def test_non_route_decorators_are_not_routes(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src = Path(tmpdir) / "widgets.py"
+            src.write_text(
+                "def widget():\n"
+                "    return lambda fn: fn\n"
+                "\n"
+                "@widget()\n"
+                "def target(): pass\n"
+                "\n"
+                "@cache.get('key')\n"
+                "def cached(): pass\n"
+            )
+            items = PythonFeatureParser.parse_file(src)
+            self.assertFalse(any(item["type"] == "endpoint" for item in items))
+
+    def test_sensitive_settings_are_flagged_and_redacted(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src = Path(tmpdir) / "config" / "settings.py"
+            src.parent.mkdir(parents=True)
+            src.write_text(
+                "SECRET_KEY = 'super-secret-value'\n"
+                "DEBUG = True\n"
+            )
+            items = PythonFeatureParser.parse_file(src)
+            secret = next(item for item in items if item["symbol"] == "SECRET_KEY")
+            self.assertTrue(secret["sensitive"])
+            self.assertEqual(secret["name"], "Setting (redacted)")
+            self.assertEqual(secret["category"], "sensitive")
+            self.assertNotIn("super-secret-value", json.dumps(items))
+            debug = next(item for item in items if item["symbol"] == "DEBUG")
+            self.assertNotIn("sensitive", debug)
+
+
+class TestAutoIdDisambiguation(unittest.TestCase):
+    def test_slash_vs_underscore_file_ids_do_not_collide(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "src" / "foo").mkdir(parents=True)
+            (root / "src" / "foo" / "bar.sh").write_text("echo one\n")
+            (root / "src" / "foo_bar.sh").write_text("echo two\n")
+
+            ids = [fid for fid in WorkspaceScanner(root).scan().to_dict() if fid.startswith("FILE-")]
+            self.assertEqual(len(ids), 2)
+            self.assertNotEqual(ids[0], ids[1])
+            self.assertTrue(all(fid.startswith("FILE-SRC-FOO-BAR-SH-") for fid in ids), ids)
+
+            # Deterministic across rescans
+            self.assertEqual(sorted(ids), sorted(WorkspaceScanner(root).scan().to_dict()))
 
 
 if __name__ == "__main__":

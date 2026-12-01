@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from featuregraph.cli import main
+from featuregraph.core.scanner import WorkspaceScanner
 
 
 def _run(argv):
@@ -196,6 +198,57 @@ class TestTruthfulManifest(unittest.TestCase):
             code, out, err = _run(["query", "A-01", "--dir", str(root)])
             self.assertEqual(code, 0, err)
             self.assertIn("A-01", out)
+
+    def test_unindexed_json_lists_syntax_errors_only(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "broken.py").write_text("def foo(\n    return\n")
+            (root / "untagged.py").write_text("def nope(): pass\n")
+            code, _, err = self._scan(root)
+            self.assertEqual(code, 0, err)
+
+            self.assertEqual(
+                json.loads((root / ".featuregraph" / "unindexed.json").read_text()),
+                ["broken.py"],
+            )
+            meta = self._meta(root)
+            self.assertEqual(meta["unindexed_files"], 1)
+            self.assertEqual(meta["unparsed_syntax_errors"], 1)
+            self.assertEqual(meta["file_level_files"], 2)
+
+
+class TestContentHashing(unittest.TestCase):
+    def _project(self, root: Path) -> Path:
+        src = root / "app.py"
+        src.write_text("# @feature [A-01] A\ndef a(): pass\n")
+        return src
+
+    def test_same_size_edit_changes_hash(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            src = self._project(root)
+            before = WorkspaceScanner(root).tree_hash()
+
+            src.write_text("# @feature [A-01] B\ndef a(): pass\n")  # same byte count
+            self.assertNotEqual(WorkspaceScanner(root).tree_hash(), before)
+
+    def test_touch_does_not_change_hash(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            src = self._project(root)
+            before = WorkspaceScanner(root).tree_hash()
+
+            os.utime(src, (1_000_000_000, 1_000_000_000))
+            self.assertEqual(WorkspaceScanner(root).tree_hash(), before)
+
+    def test_featureignore_content_changes_hash(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            self._project(root)
+            before = WorkspaceScanner(root).tree_hash()
+
+            (root / ".featureignore").write_text("vendor/\n")
+            self.assertNotEqual(WorkspaceScanner(root).tree_hash(), before)
 
 
 if __name__ == "__main__":

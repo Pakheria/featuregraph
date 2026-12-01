@@ -1,8 +1,9 @@
 import io
 import sys
-import unittest
 import tempfile
+import unittest
 from pathlib import Path
+
 from featuregraph.core.scanner import WorkspaceScanner
 
 

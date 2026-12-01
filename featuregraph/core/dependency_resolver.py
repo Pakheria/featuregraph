@@ -4,7 +4,7 @@ import ast
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Dict, List, Set, Tuple, Any
+from typing import Any
 
 from . import lexmask
 
@@ -30,7 +30,7 @@ def _clean(part: str) -> str:
     return re.sub(r"[^A-Za-z0-9_]", "_", part)
 
 
-def _scope(feat: Dict[str, Any], include_filename: bool = False) -> str:
+def _scope(feat: dict[str, Any], include_filename: bool = False) -> str:
     raw = str(feat.get("rel_path") or feat.get("file") or "")
     if not raw:
         return ""
@@ -40,9 +40,9 @@ def _scope(feat: Dict[str, Any], include_filename: bool = False) -> str:
     return ".".join(_clean(p) for p in parts)
 
 
-def assign_symbol_ids(features_data: List[Dict[str, Any]]):
+def assign_symbol_ids(features_data: list[dict[str, Any]]):
     """Bare symbol when unique; deterministic path qualification on collision."""
-    groups: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for feat in features_data:
         symbol = str(feat.get("symbol", "")).strip()
         if symbol:
@@ -79,7 +79,7 @@ def assign_symbol_ids(features_data: List[Dict[str, Any]]):
         for feat in group:
             feat["symbol_id"] = feat.pop("_symbol_id")
 
-    used: Set[str] = set()
+    used: set[str] = set()
     for feat in features_data:
         symbol_id = feat.get("symbol_id")
         if not symbol_id:
@@ -94,10 +94,10 @@ def assign_symbol_ids(features_data: List[Dict[str, Any]]):
 
 
 def build_symbol_aliases(
-    features: Dict[str, Dict[str, Any]]
-) -> Tuple[Dict[str, str], Dict[str, List[Tuple[str, str, str]]]]:
+    features: dict[str, dict[str, Any]]
+) -> tuple[dict[str, str], dict[str, list[tuple[str, str, str]]]]:
     """Map persisted locations to symbol-id and bare-symbol aliases for CLI lookup."""
-    records: List[Dict[str, Any]] = []
+    records: list[dict[str, Any]] = []
     for feat_id, feat in features.items():
         for loc in feat.get("locations", []):
             lines = loc.get("lines") or [loc.get("start_line", 1), loc.get("end_line", 1)]
@@ -111,9 +111,9 @@ def build_symbol_aliases(
 
     if not all(rec.get("symbol_id") for rec in records):
         assign_symbol_ids(records)
-    by_id: Dict[str, str] = {}
-    by_symbol: Dict[str, List[Tuple[str, str, str]]] = defaultdict(list)
-    seen: Set[Tuple[str, str]] = set()
+    by_id: dict[str, str] = {}
+    by_symbol: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+    seen: set[tuple[str, str]] = set()
     for rec in records:
         symbol_id = rec.get("symbol_id")
         if not symbol_id:
@@ -138,15 +138,15 @@ class DependencyResolver:
 
     def __init__(self):
         # symbol_name -> feature_id (unique names only)
-        self.symbol_to_feature: Dict[str, str] = {}
+        self.symbol_to_feature: dict[str, str] = {}
         # "Class.method" -> feature_id (unique qualified names only)
-        self.qualname_to_feature: Dict[str, str] = {}
+        self.qualname_to_feature: dict[str, str] = {}
         # symbol_name -> [{symbol_id, feature_id, file}] for collision-aware resolution
-        self.symbol_candidates: Dict[str, List[Dict[str, str]]] = {}
-        self._qual_seen: Dict[str, str] = {}
+        self.symbol_candidates: dict[str, list[dict[str, str]]] = {}
+        self._qual_seen: dict[str, str] = {}
 
     # @feature [DEP_RESOLVER-02] Register symbols
-    def register_feature_symbols(self, features_data: List[Dict[str, Any]], assign: bool = True):
+    def register_feature_symbols(self, features_data: list[dict[str, Any]], assign: bool = True):
         """Registers all definitions after parsing so collisions can be qualified globally."""
         if assign:
             assign_symbol_ids(features_data)
@@ -177,7 +177,7 @@ class DependencyResolver:
             self._qual_seen[name] = feat_id
             self.qualname_to_feature[name] = feat_id
 
-    def _resolve_bare(self, symbol: str, caller_file: str) -> Set[str]:
+    def _resolve_bare(self, symbol: str, caller_file: str) -> set[str]:
         """Resolve a bare name to the closest definitions; ties keep all, never dropped."""
         target = self.symbol_to_feature.get(symbol)
         if target:
@@ -188,20 +188,20 @@ class DependencyResolver:
 
         caller = Path(caller_file)
 
-        def rank(candidate: Dict[str, str]) -> Tuple[int, int]:
+        def rank(candidate: dict[str, str]) -> tuple[int, int]:
             candidate_file = Path(candidate["file"])
             if candidate_file == caller:
                 return (2, 0)
             if candidate_file.parent == caller.parent:
                 return (1, 0)
             common = 0
-            for a, b in zip(candidate_file.parent.parts, caller.parent.parts):
+            for a, b in zip(candidate_file.parent.parts, caller.parent.parts, strict=False):
                 if a != b:
                     break
                 common += 1
             return (0, common)
 
-        by_feature: Dict[str, Tuple[Tuple[int, int], Dict[str, str]]] = {}
+        by_feature: dict[str, tuple[tuple[int, int], dict[str, str]]] = {}
         for candidate in candidates:
             feat_id = candidate["feature_id"]
             score = rank(candidate)
@@ -226,7 +226,7 @@ class DependencyResolver:
     @staticmethod
     def _dotted(node: ast.AST) -> str:
         """Builds the dotted name of an Attribute chain, e.g. Outer.Inner.method."""
-        parts: List[str] = []
+        parts: list[str] = []
         while isinstance(node, ast.Attribute):
             parts.append(node.attr)
             node = node.value
@@ -237,8 +237,8 @@ class DependencyResolver:
 
     # @feature [DEP_RESOLVER-03] Resolve dependencies for file
     def resolve_file_dependencies(
-        self, file_path: Path, features_in_file: List[Dict[str, Any]]
-    ) -> Dict[str, Set[str]]:
+        self, file_path: Path, features_in_file: list[dict[str, Any]]
+    ) -> dict[str, set[str]]:
         """
         Infers dependencies for each feature in the given file.
         Returns: {feature_id: set(dependent_feature_ids)}
@@ -246,7 +246,7 @@ class DependencyResolver:
         if not features_in_file:
             return {}
 
-        results: Dict[str, Set[str]] = {f["feature_id"]: set() for f in features_in_file}
+        results: dict[str, set[str]] = {f["feature_id"]: set() for f in features_in_file}
         ext = file_path.suffix.lower()
 
         try:
@@ -262,7 +262,7 @@ class DependencyResolver:
         return results
 
     def _resolve_python(
-        self, content: str, features_in_file: List[Dict[str, Any]], results: Dict[str, Set[str]],
+        self, content: str, features_in_file: list[dict[str, Any]], results: dict[str, set[str]],
         file_path: Path,
     ):
         """Uses Python AST to extract exact call-sites in a single pass."""
@@ -274,7 +274,7 @@ class DependencyResolver:
             return
 
         # Single AST walk per file: (lineno, bare symbol, qualified symbol or "")
-        line_symbols: List[Tuple[int, str, str]] = []
+        line_symbols: list[tuple[int, str, str]] = []
         # ponytail: calls only — bare Name references created false edges from local variables;
         # add scope-aware resolution if type-only references need to count.
         for node in ast.walk(tree):
@@ -307,8 +307,8 @@ class DependencyResolver:
     def _resolve_tokens(
         self,
         content: str,
-        features_in_file: List[Dict[str, Any]],
-        results: Dict[str, Set[str]],
+        features_in_file: list[dict[str, Any]],
+        results: dict[str, set[str]],
         file_path: Path,
         lang: str = "other",
     ):

@@ -1,6 +1,6 @@
+import argparse
 import json
 import sys
-import argparse
 import tempfile
 from pathlib import Path
 
@@ -11,9 +11,13 @@ if __name__ == "__main__" and __package__ is None:
     __package__ = "featuregraph"
 
 from featuregraph import __version__
-from featuregraph.core.scanner import WorkspaceScanner
+from featuregraph.core.annotator import (
+    _comment_prefix,
+    apply_suggestions,
+    collect_suggestions,
+)
 from featuregraph.core.dependency_resolver import build_symbol_aliases
-from featuregraph.core.annotator import collect_suggestions, apply_suggestions, _comment_prefix
+from featuregraph.core.scanner import WorkspaceScanner
 from featuregraph.formatters.json_formatter import JSONFormatter
 from featuregraph.formatters.markdown_formatter import MarkdownFormatter
 from featuregraph.hooks.git_hook import GitHookManager
@@ -26,8 +30,12 @@ def _guard_fresh(root: Path, index_file: Path, force: bool) -> None:
         return
     try:
         meta = json.loads(index_file.read_text(encoding="utf-8")).get("_meta", {})
-    except (OSError, ValueError):
-        return  # unreadable/legacy artifact; scan will rewrite it
+    except OSError as exc:
+        print(f"Error: cannot read index {index_file}: {exc}", file=sys.stderr)
+        sys.exit(1)
+    except ValueError as exc:
+        print(f"Error: corrupt index {index_file}: {exc}. Run 'featuregraph scan'.", file=sys.stderr)
+        sys.exit(1)
     recorded = meta.get("tree_hash")
     if not recorded:
         return  # ponytail: indexes that predate fingerprints skip the check
@@ -98,8 +106,8 @@ def main():
     )
     ann_parser.add_argument("--dir", default=".", help="Root directory to annotate (default: .)")
     ann_parser.add_argument(
-        "--dry-run", action="store_true", default=True,
-        help="Preview suggestions without writing to files (default)"
+        "--dry-run", action="store_true", default=False,
+        help="Preview suggestions without writing to files (default unless --yes)"
     )
     ann_parser.add_argument(
         "--yes", "-y", action="store_true", default=False,
@@ -236,7 +244,14 @@ def main():
             sys.exit(1)
 
         _guard_fresh(root, idx_file, args.force)
-        data = json.loads(idx_file.read_text(encoding="utf-8"))
+        try:
+            data = json.loads(idx_file.read_text(encoding="utf-8"))
+        except OSError as exc:
+            print(f"Error: cannot read index {idx_file}: {exc}", file=sys.stderr)
+            sys.exit(1)
+        except ValueError as exc:
+            print(f"Error: corrupt index {idx_file}: {exc}. Run 'featuregraph scan'.", file=sys.stderr)
+            sys.exit(1)
         features = data.get("features", {})
         feat_id = args.feature_id.upper()
         feat = features.get(feat_id)
@@ -371,7 +386,7 @@ def main():
 
     elif args.command == "annotate":
         root = Path(getattr(args, "dir", ".")).resolve()
-        dry_run = getattr(args, "dry_run", True)
+        dry_run = getattr(args, "dry_run", False)
         auto_yes = getattr(args, "yes", False)
         limit = getattr(args, "limit", 0)
 
@@ -404,20 +419,10 @@ def main():
         print(f"\n{'─'*60}")
 
         # ── Write decision ──────────────────────────────────────────────────
-        if dry_run and not auto_yes:
+        if dry_run or not auto_yes:
             print("  ℹ  Dry-run mode. Run with --yes to write these tags.")
             print(f"{'─'*60}\n")
             sys.exit(0)
-
-        if not auto_yes:
-            try:
-                answer = input(f"\n  Write {total} @feature tag(s) to {files_hit} file(s)? [y/N] ").strip().lower()
-            except (KeyboardInterrupt, EOFError):
-                print("\nAborted.")
-                sys.exit(0)
-            if answer not in ("y", "yes"):
-                print("Aborted.")
-                sys.exit(0)
 
         written = apply_suggestions(suggestions)
         tag_count = sum(written.values())

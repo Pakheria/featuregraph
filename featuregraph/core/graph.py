@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sys
-from typing import Any, Dict, List, Set
+from typing import Any
 
 
 def _loc_key(loc: dict):
@@ -12,12 +12,12 @@ class FeatureGraph:
     """Manages the feature dependency graph, reverse edges, and orphan detection."""
 
     def __init__(self):
-        self.nodes: Dict[str, Dict[str, Any]] = {}
-        self.edges: Dict[str, Set[str]] = {} # node -> set(dependencies)
-        self.reverse_edges: Dict[str, Set[str]] = {} # node -> set(dependents)
+        self.nodes: dict[str, dict[str, Any]] = {}
+        self.edges: dict[str, set[str]] = {} # node -> set(dependencies)
+        self.reverse_edges: dict[str, set[str]] = {} # node -> set(dependents)
 
     # @feature [GRAPH-02] Add feature
-    def add_feature(self, feature_id: str, data: Dict[str, Any]):
+    def add_feature(self, feature_id: str, data: dict[str, Any]):
         feat_id = feature_id.upper()
         if feat_id not in self.nodes:
             self.nodes[feat_id] = data
@@ -50,7 +50,7 @@ class FeatureGraph:
                 self.reverse_edges[dep_clean].add(feat_id)
 
     # @feature [GRAPH-03] Get orphans
-    def get_orphans(self) -> List[str]:
+    def get_orphans(self) -> list[str]:
         """Returns features that have no callers/dependents and are not root features."""
         orphans = []
         for feat_id in self.nodes:
@@ -59,10 +59,10 @@ class FeatureGraph:
         return orphans
 
     # @feature [GRAPH-04] To dict
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         output = {}
         for feat_id, data in self.nodes.items():
-            entry: Dict[str, Any] = {
+            entry: dict[str, Any] = {
                 "name": data.get("name", feat_id),
             }
             if data.get("category") and data.get("category") != "General":

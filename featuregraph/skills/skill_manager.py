@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
-from typing import List
 
 _SKILL_DIR = Path(__file__).parent / "featuregraph"
 
@@ -26,9 +26,9 @@ class SkillManager:
         return skill_file
 
     @staticmethod
-    def install_global_skills() -> List[Path]:
+    def install_global_skills() -> list[Path]:
         """Installs the skill across user-global AI agent configurations."""
-        installed: List[Path] = []
+        installed: list[Path] = []
         home = Path.home()
 
         targets = [
@@ -45,7 +45,7 @@ class SkillManager:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(content, encoding="utf-8")
                 installed.append(target)
-            except Exception:
-                pass
+            except OSError as exc:
+                print(f"warning: could not install skill to {target}: {exc}", file=sys.stderr)
 
         return installed

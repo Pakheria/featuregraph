@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from featuregraph.core.scanner import WorkspaceScanner
 from featuregraph.core.annotator import collect_suggestions
+from featuregraph.core.scanner import WorkspaceScanner
 
 
 @unittest.skipUnless(shutil.which("git"), "git not available")

@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: install
-        run: pip install -e .
+        run: pip install -e ".[dev]"
       - name: lint
         run: ruff check featuregraph tests
       - name: test

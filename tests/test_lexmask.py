@@ -124,7 +124,7 @@ class TestAnnotatorLexing(unittest.TestCase):
             "/*\n"
             "export const Hidden = 2;\n"
             "*/\n"
-            "// @feature [WIDGET-WIDGET_KEPT] Kept\n"
+            "// @feature [WIDGET-KEPT] Kept\n"
             "export const Kept = () => null;\n"
         )
         with tempfile.TemporaryDirectory() as tmpdir:

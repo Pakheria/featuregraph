@@ -1,10 +1,10 @@
 import re
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any
 
 from . import lexmask
+from .tags import DEPENDS_TAG_REGEX, FEATURE_TAG_REGEX
 
-from .tags import FEATURE_TAG_REGEX, DEPENDS_TAG_REGEX
 # Tags are only honoured on comment lines; the comment mask rejects string/template text
 COMMENT_LINE_REGEX = re.compile(r"^[ \t]*(?://|/\*|\*|#)")
 COMPONENT_EXPORT_REGEX = re.compile(r"export\s+(?:default\s+)?(?:const|function|class)\s+([A-Za-z0-9_]+)", re.MULTILINE)
@@ -15,7 +15,7 @@ COMPONENT_EXPORT_REGEX = re.compile(r"export\s+(?:default\s+)?(?:const|function|
 TS_END_LINE_LOOKAHEAD = 35  # fallback max-lines window when no block brace is found
 
 
-def _ts_symbol_end(code_lines: List[str], start_idx: int, fallback_end: int) -> int:
+def _ts_symbol_end(code_lines: list[str], start_idx: int, fallback_end: int) -> int:
     """1-based inclusive end of the block opening in the symbol's header lines.
 
     The opener must end its masked line; depth then runs to the matching close.
@@ -67,7 +67,7 @@ CJS_SKIP_MEMBER_NAMES = {
 }
 
 
-def _cjs_brace_end(code_lines: List[str], start_idx: int) -> int:
+def _cjs_brace_end(code_lines: list[str], start_idx: int) -> int:
     """Line after the block that opens at/after start_idx (0-indexed)."""
     depth = 0
     opened = False
@@ -83,7 +83,7 @@ def _cjs_brace_end(code_lines: List[str], start_idx: int) -> int:
     return min(start_idx + 40, len(code_lines))
 
 
-def _cjs_value_end(code_lines: List[str], start_idx: int) -> int:
+def _cjs_value_end(code_lines: list[str], start_idx: int) -> int:
     """End line for an assignment whose value may be a block or concise expression."""
     line = code_lines[start_idx]
     if "{" in line or re.search(r"\b(?:function|class)\b", line):
@@ -101,10 +101,10 @@ def _cjs_human(name: str) -> str:
     return name[:1].upper() + name[1:]
 
 
-def _cjs_auto_symbols(file_path: Path, code: str) -> List[Dict[str, Any]]:
+def _cjs_auto_symbols(file_path: Path, code: str) -> list[dict[str, Any]]:
     """Extract classes/functions/methods/export names from masked CommonJS code."""
     lines = code.splitlines()
-    found: List[Dict[str, Any]] = []
+    found: list[dict[str, Any]] = []
 
     def add(name: str, kind: str, start: int, end: int, qualname: str = ""):
         found.append({
@@ -197,7 +197,7 @@ class TypeScriptFeatureParser:
 
     @staticmethod
     # @feature [PARSER_TS-02] Parse file
-    def parse_file(file_path: Path) -> List[Dict[str, Any]]:
+    def parse_file(file_path: Path) -> list[dict[str, Any]]:
         if not file_path.exists() or not file_path.is_file():
             return []
 
@@ -216,11 +216,11 @@ class TypeScriptFeatureParser:
                 if match:
                     feat_id = match.group(1).upper()
                     desc = match.group(2) or "UI Feature Component"
-                    
+
                     # Look ahead for component export
                     symbol_name = file_path.stem
                     sym_idx = idx - 1
-                    
+
                     # Check next 6 lines for export statement
                     for sub_idx in range(idx, min(idx + 6, len(lines))):
                         exp_match = COMPONENT_EXPORT_REGEX.search(code_lines[sub_idx])
@@ -231,7 +231,7 @@ class TypeScriptFeatureParser:
                     end_line = _ts_symbol_end(
                         code_lines, sym_idx, min(idx + TS_END_LINE_LOOKAHEAD, len(lines))
                     )
-                            
+
                     dep_match = DEPENDS_TAG_REGEX.search("\n".join(comment_lines[max(0, idx - 2):min(len(lines), idx + 3)]))
                     deps = []
                     if dep_match:

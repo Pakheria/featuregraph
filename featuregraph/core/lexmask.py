@@ -230,7 +230,7 @@ def classify(source: str, lang: str = "other") -> bytearray:
 def _view(source: str, cls: bytearray, wanted: int) -> str:
     return "".join(
         ch if (kind == wanted or ch in "\r\n") else " "
-        for ch, kind in zip(source, cls)
+        for ch, kind in zip(source, cls, strict=False)
     )
 
 

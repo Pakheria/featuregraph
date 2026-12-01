@@ -1,11 +1,10 @@
 import ast
 import re
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any
 
 from . import lexmask
-
-from .tags import FEATURE_TAG_REGEX, DEPENDS_TAG_REGEX
+from .tags import DEPENDS_TAG_REGEX, FEATURE_TAG_REGEX
 
 # Django model bases. Used only for untagged files: a class outside models.py
 # still becomes a MODEL feature when its base names a Django model/mixin.
@@ -13,6 +12,31 @@ MODEL_BASE_REGEX = re.compile(
     r"\b(?:models\.)?(?:Model|AbstractUser|AbstractBaseUser|TenantMixin|DomainMixin|PermissionsMixin)\b"
 )
 SETTING_NAME_REGEX = re.compile(r"^[A-Z][A-Z0-9_]*$")
+SENSITIVE_SETTING_REGEX = re.compile(
+    r"(SECRET|PASSWORD|TOKEN|API_KEY|PRIVATE_KEY|DATABASE_URL|CREDENTIAL)"
+)
+
+# Route decorator detection: only framework receivers, never generic calls like @cache.get().
+_ROUTE_RECEIVERS = {"app", "router", "bp", "blueprint", "api", "routes"}
+_ROUTE_METHODS = {
+    "get", "post", "put", "delete", "patch", "head", "options",
+    "route", "api_route", "websocket",
+}
+_ROUTE_BARE_NAMES = {"route", "api_route"}
+
+
+def _is_route_decorator(dec: ast.expr) -> bool:
+    """True only for framework route decorators (app/router/bp/api), never generic calls."""
+    if not isinstance(dec, ast.Call):
+        return False
+    func = dec.func
+    if isinstance(func, ast.Name):
+        return func.id.lower() in _ROUTE_BARE_NAMES
+    if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+        receiver = func.value.id.lower()
+        if receiver in _ROUTE_RECEIVERS or receiver.endswith(("_router", "_app", "_bp")):
+            return func.attr.lower() in _ROUTE_METHODS
+    return False
 
 
 def _model_bases(node: ast.ClassDef) -> str:
@@ -22,9 +46,9 @@ def _model_bases(node: ast.ClassDef) -> str:
         return ""
 
 
-def _auto_model_items(file_path: Path, tree: ast.Module) -> List[Dict[str, Any]]:
+def _auto_model_items(file_path: Path, tree: ast.Module) -> list[dict[str, Any]]:
     """Top-level model classes in an untagged models module (or with a Django base)."""
-    items: List[Dict[str, Any]] = []
+    items: list[dict[str, Any]] = []
     models_module = file_path.name == "models.py" or "models" in file_path.parts[:-1]
     for node in tree.body:
         if not isinstance(node, ast.ClassDef):
@@ -47,9 +71,9 @@ def _auto_model_items(file_path: Path, tree: ast.Module) -> List[Dict[str, Any]]
     return items
 
 
-def _auto_config_items(file_path: Path, tree: ast.Module) -> List[Dict[str, Any]]:
+def _auto_config_items(file_path: Path, tree: ast.Module) -> list[dict[str, Any]]:
     """Top-level UPPER_CASE assignments in an untagged Django settings module."""
-    items: List[Dict[str, Any]] = []
+    items: list[dict[str, Any]] = []
     for node in tree.body:
         if isinstance(node, ast.Assign):
             targets = [t.id for t in node.targets if isinstance(t, ast.Name)]
@@ -60,7 +84,7 @@ def _auto_config_items(file_path: Path, tree: ast.Module) -> List[Dict[str, Any]
         for name in targets:
             if not SETTING_NAME_REGEX.match(name):
                 continue
-            items.append({
+            item = {
                 "feature_id": "",
                 "name": f"Setting {name}",
                 "symbol": name,
@@ -71,11 +95,17 @@ def _auto_config_items(file_path: Path, tree: ast.Module) -> List[Dict[str, Any]
                 "depends_on": [],
                 "file": str(file_path),
                 "auto": True,
-            })
+            }
+            if SENSITIVE_SETTING_REGEX.search(name):
+                # Keep the key as the symbol (needed for a stable ID) but never emit values.
+                item["sensitive"] = True
+                item["name"] = "Setting (redacted)"
+                item["category"] = "sensitive"
+            items.append(item)
     return items
 
 
-def _auto_python_items(file_path: Path, tree: ast.Module) -> List[Dict[str, Any]]:
+def _auto_python_items(file_path: Path, tree: ast.Module) -> list[dict[str, Any]]:
     if file_path.name == "models.py" or "models" in file_path.parts[:-1]:
         return _auto_model_items(file_path, tree)
     if file_path.name == "settings.py":
@@ -89,7 +119,7 @@ class PythonFeatureParser:
 
     @staticmethod
     # @feature [PARSER_PY-02] Parse file
-    def parse_file(file_path: Path) -> List[Dict[str, Any]]:
+    def parse_file(file_path: Path) -> list[dict[str, Any]]:
         if not file_path.exists() or not file_path.is_file():
             return []
 
@@ -101,7 +131,7 @@ class PythonFeatureParser:
             comment_lines = lexmask.comment_only(source, "python").splitlines()
 
             # Map method nodes to their enclosing class path (for qualified symbol resolution)
-            parent_class: Dict[int, str] = {}
+            parent_class: dict[int, str] = {}
 
             def visit(node, prefix: str):
                 for child in ast.iter_child_nodes(node):
@@ -122,11 +152,11 @@ class PythonFeatureParser:
                     continue
 
                 docstring = ast.get_docstring(node) or ""
-                
+
                 # Check for explicit feature comments above node
                 start_line = node.lineno
                 end_line = node.end_lineno
-                
+
                 # Look upwards in preceding lines for comment tags (closest first)
                 feat_match = None
                 dep_match = None
@@ -143,11 +173,6 @@ class PythonFeatureParser:
                                 dep_match = DEPENDS_TAG_REGEX.search(comment_line)
                         if line_str and not line_str.startswith("#") and not line_str.startswith("@"):
                             break
-
-                if not feat_match and docstring:
-                    feat_match = FEATURE_TAG_REGEX.search(docstring)
-                if not dep_match and docstring:
-                    dep_match = DEPENDS_TAG_REGEX.search(docstring)
 
                 node_name = getattr(node, "name", "")
                 node_qual = f"{parent_class[id(node)]}.{node_name}" if id(node) in parent_class else node_name
@@ -172,22 +197,23 @@ class PythonFeatureParser:
                         "file": str(file_path)
                     })
                 # Also discover FastAPI / Flask route handlers automatically
-                elif hasattr(node, "decorator_list") and node.decorator_list:
+                elif getattr(node, "decorator_list", None):
                     for dec in node.decorator_list:
-                        dec_src = ast.unparse(dec) if hasattr(ast, "unparse") else ""
-                        if any(r in dec_src for r in ["router.", "app.", "get(", "post(", "put(", "delete(", "patch("]):
-                            results.append({
-                                "feature_id": f"ROUTE-{node_name.upper()}",
-                                "name": f"API Endpoint `{node_name}` ({dec_src})",
-                                "symbol": node_name,
-                                "qualname": node_qual,
-                                "type": "endpoint",
-                                "start_line": start_line,
-                                "end_line": end_line,
-                                "depends_on": [],
-                                "file": str(file_path)
-                            })
-                            break
+                        if not _is_route_decorator(dec):
+                            continue
+                        dec_src = ast.unparse(dec)
+                        results.append({
+                            "feature_id": f"ROUTE-{node_name.upper()}",
+                            "name": f"API Endpoint `{node_name}` ({dec_src})",
+                            "symbol": node_name,
+                            "qualname": node_qual,
+                            "type": "endpoint",
+                            "start_line": start_line,
+                            "end_line": end_line,
+                            "depends_on": [],
+                            "file": str(file_path)
+                        })
+                        break
 
             if not results:
                 results.extend(_auto_python_items(file_path, tree))

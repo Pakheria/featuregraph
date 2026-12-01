@@ -14,7 +14,9 @@ if command -v featuregraph >/dev/null 2>&1; then
     fi
     echo "⚡ [FeatureGraph] Auto-syncing Feature Graph & Line Index..."
     featuregraph scan --quiet
-    git add -f .featuregraph/
+    if ! git check-ignore -q .featuregraph; then
+        git add .featuregraph/
+    fi
 fi
 """
 

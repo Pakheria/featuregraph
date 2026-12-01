@@ -31,6 +31,16 @@ classifiers = [
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = ["E501"]
+
 [project.urls]
 Homepage = "https://github.com/Pakheria/featuregraph"
 Repository = "https://github.com/Pakheria/featuregraph.git"

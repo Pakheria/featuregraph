@@ -1,17 +1,20 @@
+import ast
 import fnmatch
 import hashlib
 import os
 import re
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator, List, Optional, Tuple
+from typing import Any
 
-from .parser_py import PythonFeatureParser
-from .parser_ts import TypeScriptFeatureParser
-from .parser_generic import GenericFeatureParser
 from .dependency_resolver import DependencyResolver, assign_symbol_ids
 from .graph import FeatureGraph
+from .parser_generic import GenericFeatureParser
+from .parser_protocol import FeatureParser
+from .parser_py import PythonFeatureParser
+from .parser_ts import TypeScriptFeatureParser
 
 DEFAULT_IGNORE = {
     "venv", "node_modules", "dist", "build",
@@ -29,15 +32,31 @@ def _id_slug(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-").upper()
 
 
-def _parse_file(path: Path):
+def _parse_file(path: Path) -> list[dict[str, Any]]:
     """Dispatch to the right parser for *path* (single chokepoint for parser selection)."""
+    parser: FeatureParser | None = None
     if path.suffix == ".py":
-        return PythonFeatureParser.parse_file(path)
-    if path.suffix in (".ts", ".tsx", ".js", ".jsx"):
-        return TypeScriptFeatureParser.parse_file(path)
-    if GenericFeatureParser.is_supported(path):
-        return GenericFeatureParser.parse_file(path)
-    return []
+        parser = PythonFeatureParser
+    elif path.suffix in (".ts", ".tsx", ".js", ".jsx"):
+        parser = TypeScriptFeatureParser
+    elif GenericFeatureParser.is_supported(path):
+        parser = GenericFeatureParser
+    return parser.parse_file(path) if parser is not None else []
+
+
+def _has_syntax_error(path: Path) -> bool:
+    """True when *path* is unreadable or fails Python AST parsing."""
+    try:
+        source = path.read_bytes()
+    except OSError:
+        return True
+    if path.suffix != ".py":
+        return False
+    try:
+        ast.parse(source, filename=str(path))
+    except (SyntaxError, ValueError):
+        return True
+    return False
 
 
 def _category_for(rel_path: Path) -> str:
@@ -89,7 +108,7 @@ class _GitignoreMatcher:
     """
 
     def __init__(self, root_dir: Path):
-        self.rules: List[tuple] = []
+        self.rules: list[tuple] = []
         ignore_file = root_dir / ".gitignore"
         if not ignore_file.exists():
             return
@@ -135,7 +154,7 @@ class WorkspaceScanner:
         self._load_ignore_file()
 
     # @feature [SCANNER-02] Detect subprojects
-    def detect_subprojects(self) -> List[str]:
+    def detect_subprojects(self) -> list[str]:
         """Detects if current root is a multi-project workspace containing multiple repositories."""
         subprojects = []
         try:
@@ -160,7 +179,7 @@ class WorkspaceScanner:
             return True
         return dir_name in self.ignore_patterns
 
-    def _git_file_list(self) -> Optional[List[str]]:
+    def _git_file_list(self) -> list[str] | None:
         """Tracked + untracked-but-not-ignored files via git, or None when git is unavailable."""
         try:
             proc = subprocess.run(
@@ -210,7 +229,7 @@ class WorkspaceScanner:
                 if not matcher.ignores(rel):
                     yield Path(root) / file
 
-    def _source_files(self) -> Iterator[Tuple[Path, Path, os.stat_result]]:
+    def _source_files(self) -> Iterator[tuple[Path, Path, os.stat_result]]:
         """Exact file set scan parses: supported, non-empty, selected by iter_files."""
         for path in self.iter_files():
             try:
@@ -228,11 +247,43 @@ class WorkspaceScanner:
             yield path, path.relative_to(self.root_dir), st
 
     def tree_hash(self) -> str:
-        """sha256 over sorted (relpath, size, mtime_ns); .featuregraph is hidden, so iter_files skips it."""
+        """sha256 over sorted (relpath, bytes) plus .featureignore content.
+
+        Content hashing makes touch/checkout a no-op and catches same-size edits;
+        .featuregraph is hidden, so iter_files skips it.
+        """
         h = hashlib.sha256()
-        for _, rel_path, st in sorted(self._source_files(), key=lambda f: f[1].as_posix()):
-            h.update(f"{rel_path.as_posix()}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
+        ignore_file = self.root_dir / ".featureignore"
+        if ignore_file.is_file():
+            try:
+                h.update(b".featureignore\0" + ignore_file.read_bytes() + b"\n")
+            except OSError:
+                pass
+        for path, rel_path, _st in sorted(self._source_files(), key=lambda f: f[1].as_posix()):
+            try:
+                payload = path.read_bytes()
+            except OSError:
+                continue
+            h.update(rel_path.as_posix().encode())
+            h.update(b"\0")
+            h.update(payload)
+            h.update(b"\n")
         return h.hexdigest()
+
+    @staticmethod
+    def _disambiguate_auto_ids(items: list[dict[str, Any]]) -> None:
+        """Suffix auto IDs whose slug collides across files (a/b.py vs a_b.py)."""
+        owners: dict[str, set[str]] = {}
+        for item in items:
+            if item.get("auto"):
+                owners.setdefault(item["feature_id"], set()).add(item["rel_path"])
+        for item in items:
+            if not item.get("auto"):
+                continue
+            feature_id = item["feature_id"]
+            if len(owners.get(feature_id, ())) > 1:
+                digest = hashlib.sha1(item["rel_path"].encode()).hexdigest()[:6].upper()
+                item["feature_id"] = f"{feature_id}-{digest}"
 
     # @feature [SCANNER-03] Scan
     def scan(self) -> FeatureGraph:
@@ -241,13 +292,12 @@ class WorkspaceScanner:
 
         # Pass 1: Parse all files & index defined symbols
         scanned_files = []
-        unparsed: List[str] = []
-        hasher = hashlib.sha256()
+        unparsed: list[str] = []
+        syntax_errors: list[str] = []
         total_files = 0
 
-        for path, rel_path, st in sorted(self._source_files(), key=lambda f: f[1].as_posix()):
+        for path, rel_path, _st in sorted(self._source_files(), key=lambda f: f[1].as_posix()):
             total_files += 1
-            hasher.update(f"{rel_path.as_posix()}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
 
             parsed = _parse_file(path)
 
@@ -256,11 +306,16 @@ class WorkspaceScanner:
                     item["rel_path"] = rel_path.as_posix()
                     if not item.get("feature_id"):
                         item["feature_id"] = _auto_feature_id(rel_path, item)
-                        item["category"] = _category_for(rel_path)
+                        item["category"] = item.get("category") or _category_for(rel_path)
                 scanned_files.append((path, rel_path, parsed))
             else:
                 unparsed.append(str(rel_path))
+                if _has_syntax_error(path):
+                    syntax_errors.append(str(rel_path))
                 scanned_files.append((path, rel_path, [_file_level_item(path, rel_path)]))
+
+        all_features = [item for _, _, parsed in scanned_files for item in parsed]
+        self._disambiguate_auto_ids(all_features)
 
         if unparsed:
             sample = ", ".join(unparsed[:3])
@@ -271,7 +326,6 @@ class WorkspaceScanner:
             )
 
         # Pass 2: Infer cross-feature dependencies & populate graph
-        all_features = [item for _, _, parsed in scanned_files for item in parsed]
         assign_symbol_ids(all_features)
         resolver.register_feature_symbols(
             [item for item in all_features if not item.get("auto")], assign=False
@@ -322,10 +376,11 @@ class WorkspaceScanner:
             )
 
         # B4: truthful manifest fields; empty wins regardless of file counts.
-        self.tree_hash_value = hasher.hexdigest()
+        self.tree_hash_value = self.tree_hash()
         self.total_files = total_files
         self.indexed_files = len(scanned_files)
-        self.unindexed = []
+        self.unindexed = sorted(syntax_errors)
+        self.unparsed_syntax_errors = sorted(syntax_errors)
         self.file_level = sorted(unparsed)
         self.status = (
             "empty" if not graph.nodes else "ok" if not unparsed else "partial"
@@ -340,6 +395,7 @@ class WorkspaceScanner:
             "total_files": self.total_files,
             "indexed_files": self.indexed_files,
             "unindexed_files": len(self.unindexed),
+            "unparsed_syntax_errors": len(self.unparsed_syntax_errors),
             "file_level_files": len(self.file_level),
         }
 

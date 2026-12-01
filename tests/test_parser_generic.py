@@ -1,8 +1,10 @@
-import unittest
 import tempfile
+import unittest
 from pathlib import Path
+
+from featuregraph.core.annotator import apply_suggestions, collect_suggestions
 from featuregraph.core.scanner import WorkspaceScanner
-from featuregraph.core.annotator import collect_suggestions, apply_suggestions
+
 
 class TestGenericFeatureParser(unittest.TestCase):
     def test_parse_go_and_rust(self):

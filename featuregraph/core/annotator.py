@@ -17,11 +17,11 @@ ID generation (deterministic)
 
     Python:
         path: featuregraph/core/scanner.py  symbol: WorkspaceScanner
-        -> category "SCANNER"  slug "SCANNER_WorkspaceScanner"  -> SCANNER_WORKSPACESCANNER-1
+        -> category "SCANNER"  symbol slug "WORKSPACESCANNER"  -> SCANNER-WORKSPACESCANNER
 
     TypeScript/JS:
         path: src/components/AuthButton.tsx  symbol: AuthButton
-        -> category "AUTHBUTTON"  slug "AUTHBUTTON"  -> AUTHBUTTON-1
+        -> category "AUTHBUTTON"  symbol slug "AUTHBUTTON"  -> AUTHBUTTON-AUTHBUTTON
 
     Per-category dedup counter (SCHEMA-1, SCHEMA-2) increments only when the
     same slug appears multiple times in the same category (same file, two
@@ -34,8 +34,9 @@ import ast
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
-from typing import Dict, List, NamedTuple, Optional
+from typing import NamedTuple
 
 from . import lexmask
 from .scanner import WorkspaceScanner
@@ -96,7 +97,7 @@ def _human_name(symbol: str, rel_path: Path) -> str:
 # Python
 # ──────────────────────────────────────────────────────────────────────────────
 
-def _leading_indent(source_lines: List[str], lineno: int) -> str:
+def _leading_indent(source_lines: list[str], lineno: int) -> str:
     """Return the leading whitespace of the line at 1-indexed lineno."""
     if 1 <= lineno <= len(source_lines):
         line = source_lines[lineno - 1]
@@ -105,7 +106,7 @@ def _leading_indent(source_lines: List[str], lineno: int) -> str:
 
 
 def _has_tag_above(
-    source_lines: List[str], comment_lines: List[str], lineno: int, lookahead: int = 6
+    source_lines: list[str], comment_lines: list[str], lineno: int, lookahead: int = 6
 ) -> bool:
     """True if the contiguous comment block above lineno contains a @feature tag."""
     for i in range(lineno - 2, max(-1, lineno - 2 - lookahead), -1):
@@ -121,8 +122,7 @@ def _lexer_lang(lang: str) -> str:
     return "js" if lang == "typescript" else lang
 
 
-# @feature [ANNOTATOR-02] Suggest python
-def _next_feat_id(used: Dict[str, int], cat: str, slug: str) -> str:
+def _next_feat_id(used: dict[str, int], cat: str, slug: str) -> str:
     """Return a deterministic feature ID, incrementing a dedup counter if needed."""
     counter = used.setdefault(f"{cat}:{slug}", 0) + 1
     used[f"{cat}:{slug}"] = counter
@@ -131,7 +131,8 @@ def _next_feat_id(used: Dict[str, int], cat: str, slug: str) -> str:
     return f"{cat.upper()}-{slug.upper()}-{counter - 1:02d}"
 
 
-def suggest_python(file_path: Path, root: Path, used_ids: Dict[str, int]) -> List[Suggestion]:
+# @feature [ANNOTATOR-02] Suggest python
+def suggest_python(file_path: Path, root: Path, used_ids: dict[str, int]) -> list[Suggestion]:
     """Return Suggestion objects for un-annotated Python symbols."""
     try:
         source = file_path.read_text(encoding="utf-8")
@@ -158,15 +159,16 @@ def suggest_python(file_path: Path, root: Path, used_ids: Dict[str, int]) -> Lis
         if _has_tag_above(lines, comment_lines, min([node.lineno] + [d.lineno for d in node.decorator_list])):
             continue  # already tagged
 
+        first_line = min([node.lineno] + [d.lineno for d in node.decorator_list])
         cat = _category_from_path(rel)
-        slug = f"{cat}_{_to_slug(name)}"
+        slug = _to_slug(name)
         feat_id = _next_feat_id(used_ids, cat, slug)
         human   = _human_name(name, rel)
-        indent  = _leading_indent(lines, node.lineno)
+        indent  = _leading_indent(lines, first_line)
 
         results.append(Suggestion(
             file=file_path,
-            line=node.lineno,
+            line=first_line,
             indent=indent,
             feature_id=feat_id,
             name=human,
@@ -192,7 +194,7 @@ _TS_EXPORT_RE = re.compile(
 
 
 # @feature [ANNOTATOR-03] Suggest typescript
-def suggest_typescript(file_path: Path, root: Path, used_ids: Dict[str, int]) -> List[Suggestion]:
+def suggest_typescript(file_path: Path, root: Path, used_ids: dict[str, int]) -> list[Suggestion]:
     """Return Suggestion objects for un-annotated TypeScript/JS exports."""
     try:
         content = file_path.read_text(encoding="utf-8")
@@ -215,7 +217,7 @@ def suggest_typescript(file_path: Path, root: Path, used_ids: Dict[str, int]) ->
             continue
 
         cat = _category_from_path(rel)
-        slug = f"{cat}_{_to_slug(name)}"
+        slug = _to_slug(name)
         feat_id = _next_feat_id(used_ids, cat, slug)
         human   = _human_name(name, rel)
 
@@ -244,7 +246,7 @@ _GENERIC_DECL_RE = re.compile(
 )
 
 
-def suggest_generic(file_path: Path, root: Path, used_ids: Dict[str, int]) -> List[Suggestion]:
+def suggest_generic(file_path: Path, root: Path, used_ids: dict[str, int]) -> list[Suggestion]:
     """Return Suggestion objects for un-annotated Go, Rust, Java, C#, PHP, Ruby, etc. symbols."""
     try:
         content = file_path.read_text(encoding="utf-8", errors="replace")
@@ -270,7 +272,7 @@ def suggest_generic(file_path: Path, root: Path, used_ids: Dict[str, int]) -> Li
             continue
 
         cat = _category_from_path(rel)
-        slug = f"{cat}_{_to_slug(name)}"
+        slug = _to_slug(name)
         feat_id = _next_feat_id(used_ids, cat, slug)
         human = _human_name(name, rel)
 
@@ -304,17 +306,22 @@ def _warn(message: str) -> None:
 
 def _atomic_write(file_path: Path, text: str) -> None:
     """Replace *file_path* through a same-directory temp file so a crash cannot truncate it."""
-    tmp = file_path.with_name(f".{file_path.name}.fg-tmp")
+    tmp_path: Path | None = None
     try:
-        tmp.write_text(text, encoding="utf-8")
-        os.chmod(tmp, file_path.stat().st_mode)
-        os.replace(tmp, file_path)
-    except BaseException:
-        try:
-            tmp.unlink()
-        except OSError:
-            pass
-        raise
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=file_path.parent, delete=False
+        ) as handle:
+            handle.write(text)
+            tmp_path = Path(handle.name)
+        os.chmod(tmp_path, file_path.stat().st_mode)
+        os.replace(tmp_path, file_path)
+        tmp_path = None
+    finally:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
 
 
 def _feature_ids(file_path: Path) -> set:
@@ -336,7 +343,7 @@ def _feature_ids(file_path: Path) -> set:
 
 
 # @feature [ANNOTATOR-04] Apply suggestions
-def apply_suggestions(suggestions: List[Suggestion]) -> Dict[Path, int]:
+def apply_suggestions(suggestions: list[Suggestion]) -> dict[Path, int]:
     """
     Write `# @feature` / `// @feature` tags into source files.
 
@@ -348,11 +355,11 @@ def apply_suggestions(suggestions: List[Suggestion]) -> Dict[Path, int]:
     Returns mapping of {file: count_written}.
     """
     # Group by file
-    by_file: Dict[Path, List[Suggestion]] = {}
+    by_file: dict[Path, list[Suggestion]] = {}
     for s in suggestions:
         by_file.setdefault(s.file, []).append(s)
 
-    written: Dict[Path, int] = {}
+    written: dict[Path, int] = {}
 
     for file_path, file_suggestions in by_file.items():
         try:
@@ -416,8 +423,8 @@ def apply_suggestions(suggestions: List[Suggestion]) -> Dict[Path, int]:
 # @feature [ANNOTATOR-05] Collect suggestions
 def collect_suggestions(
     root: Path,
-    extra_ignore: Optional[set] = None,
-) -> List[Suggestion]:
+    extra_ignore: set | None = None,
+) -> list[Suggestion]:
     """
     Walk *root*, find all un-annotated Python/TS/JS symbols, return Suggestions.
 
@@ -433,8 +440,8 @@ def collect_suggestions(
     """
     scanner = WorkspaceScanner(root)
     scanner.ignore_patterns |= set(extra_ignore or set())
-    used_ids: Dict[str, int] = {}  # "cat:slug" -> count
-    all_suggestions: List[Suggestion] = []
+    used_ids: dict[str, int] = {}  # "cat:slug" -> count
+    all_suggestions: list[Suggestion] = []
 
     for path_obj in scanner.iter_files():
         if path_obj.suffix == ".py":

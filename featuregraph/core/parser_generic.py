@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any
 
 from . import lexmask
+from .tags import DEPENDS_TAG_REGEX, FEATURE_TAG_REGEX
 
-from .tags import FEATURE_TAG_REGEX, DEPENDS_TAG_REGEX
 # Tags are only honoured on comment lines; the comment mask rejects string/template text
 COMMENT_LINE_REGEX = re.compile(r"^\s*(?://|/\*|\*|#)")
 
@@ -67,11 +67,11 @@ class GenericFeatureParser:
         return file_path.suffix.lower() in SUPPORTED_EXTENSIONS
 
     @staticmethod
-    def parse_file(file_path: Path) -> List[Dict[str, Any]]:
+    def parse_file(file_path: Path) -> list[dict[str, Any]]:
         if not file_path.exists() or not file_path.is_file():
             return []
 
-        results: List[Dict[str, Any]] = []
+        results: list[dict[str, Any]] = []
         try:
             content = file_path.read_text(encoding="utf-8", errors="replace")
             lines = content.splitlines()
@@ -165,7 +165,7 @@ class GenericFeatureParser:
         return results
 
     @staticmethod
-    def _find_block_end(lines: List[str], start_idx: int, lang: str) -> int:
+    def _find_block_end(lines: list[str], start_idx: int, lang: str) -> int:
         """Finds the ending line number (1-indexed) of a block."""
         total_lines = len(lines)
         if start_idx >= total_lines:
