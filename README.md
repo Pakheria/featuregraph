@@ -31,7 +31,7 @@ AI Coding Agent / Developer
  [2. Read categories/<category>.json]   ──> Tier-2: exact #Lstart-Lend per feature
             │
             ▼
- [3. Edit only that span]               ──> impact --diff tells you what breaks
+ [3. Edit only that span]               ──> impact <id> first, impact --diff after
             │
             ▼
  [4. Commit]                            ──> pre-commit hook rescans the index
@@ -54,13 +54,13 @@ Inference is textual/AST based, not a full type-checker. It resolves names by pa
 | `.featuregraph/categories/<category>.json` | Tier-2 map: locations (`file`, `lines`), dependencies, contract tags |
 | `.featuregraph/index.json` | Full graph (`features` + `_meta`) |
 | `.featuregraph/graph.md` | Markdown table and Mermaid dependency diagram |
-| `.featuregraph/unindexed.json` | Files that failed to parse (syntax or read errors) |
+| `.featuregraph/unindexed.json` | Files that failed to parse (Python AST syntax errors, brace-unbalanced JS/TS files, or read errors) |
 | `AGENTS.md` | Agent short-circuit directive (read the manifest first) |
 | `.git/hooks/pre-commit` | Rescans and stages `.featuregraph/` when it is not gitignored |
 
 `_meta.tree_hash` is a SHA-256 over sorted `(relative path, file bytes)` plus `.featureignore`. Content hashing means a `touch` or a checkout without edits is a no-op, and a same-size edit is still detected. `query`/`search` refuse stale results unless `--force` is passed.
 
-`_meta.status` is `ok` (everything parsed), `partial` (some files yielded no named symbols), or `empty` (no features). A syntax error is the only thing that makes the manifest unreliable, reported as `unparsed_syntax_errors > 0`. Files indexed at file granularity (tests, scripts, configs) are reported separately as `_meta.file_level_files` and do not invalidate the manifest.
+`_meta.status` is `ok` (everything parsed), `partial` (some files yielded no named symbols), or `empty` (no features). A Python AST syntax error or a brace-unbalanced JS/TS file is the only thing that makes the manifest unreliable, reported as `unparsed_syntax_errors > 0`. Files indexed at file granularity (tests, scripts, configs) are reported separately as `_meta.file_level_files` and do not invalidate the manifest.
 
 ---
 
@@ -78,7 +78,7 @@ Isolated features (no dependencies, no callers) are listed in `graph.md` for dea
 
 ## 🏷️ Tag Rules & Coverage
 
-Tags count only on a **real comment line**. Every parser, the annotator, and dependency inference share one lexical mask, so a tag inside a string, template literal, docstring, or block comment can never create a feature.
+Tags count only on a **real comment line**. Every parser, the annotator, and dependency inference share one lexical mask, so a tag inside a string, template literal, or Python docstring can never create a feature. Real comment lines are honoured in every language, including `//`, `#`, and `/* ... */`.
 
 | Language | Tag placement | Symbol window |
 | :--- | :--- | :--- |
@@ -131,7 +131,14 @@ Empty values are omitted from the JSON. `featuregraph impact` reports them; `fea
 **Before editing shared code:**
 
 ```bash
-featuregraph impact --diff
+featuregraph impact <feature_id>      # callers, endpoints, boundaries, invariants, tests
+```
+
+**After editing:**
+
+```bash
+featuregraph impact --diff            # verify the blast radius of the change
+featuregraph check --strict
 ```
 
 Prints `touched` features, transitive `downstream` callers, `affected_endpoints`, `boundaries` crossed, `invariants` to preserve, and `tests` to run. Add `--json` for agents, or `--staged` to inspect staged changes instead of the working tree.
@@ -251,7 +258,7 @@ featuregraph query AUTH-01
 featuregraph query AUTH-01 --json
 featuregraph search "parser" --dir ./app --json
 
-# Blast radius before editing shared code
+# Blast radius: impact <feature_id> before editing, impact --diff after
 featuregraph impact AUTH-01
 featuregraph impact --diff
 featuregraph impact --staged --json
@@ -278,7 +285,7 @@ featuregraph hook --uninstall
 1. **Auto-discovery:** agents find the `/featuregraph` skill in `.agents/skills/` or their global config.
 2. **Short-circuit directive:** `AGENTS.md` tells the agent to read `.featuregraph/manifest.json` instead of walking the tree.
 3. **Exact slices:** the agent reads only the target `#Lstart-Lend` span.
-4. **Impact before edit:** `featuregraph impact --diff` names the callers, endpoints, boundaries, invariants, and tests at risk.
+4. **Impact before and after edit:** `featuregraph impact <feature_id>` names the callers, endpoints, boundaries, invariants, and tests at risk before editing; `featuregraph impact --diff` verifies the blast radius afterwards.
 5. **Gate before done:** `featuregraph check --strict` plus the reported tests.
 
 ---

@@ -30,8 +30,8 @@
       {
         "file": "featuregraph/core/annotator.py",
         "lines": [
-          135,
-          181
+          146,
+          197
         ],
         "symbol": "suggest_python",
         "symbol_id": "suggest_python",
@@ -51,8 +51,8 @@
       {
         "file": "featuregraph/core/annotator.py",
         "lines": [
-          197,
-          235
+          213,
+          256
         ],
         "symbol": "suggest_typescript",
         "symbol_id": "suggest_typescript",
@@ -72,8 +72,8 @@
       {
         "file": "featuregraph/core/annotator.py",
         "lines": [
-          346,
-          416
+          372,
+          442
         ],
         "symbol": "apply_suggestions",
         "symbol_id": "apply_suggestions",
@@ -96,8 +96,8 @@
       {
         "file": "featuregraph/core/annotator.py",
         "lines": [
-          424,
-          462
+          450,
+          491
         ],
         "symbol": "collect_suggestions",
         "symbol_id": "collect_suggestions",

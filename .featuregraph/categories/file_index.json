@@ -159,6 +159,22 @@
       }
     ]
   },
+  "FILE-TESTS-TEST-HAIKU-AUDIT-FIXES-PY": {
+    "name": "File tests/test_haiku_audit_fixes.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_haiku_audit_fixes.py",
+        "lines": [
+          1,
+          231
+        ],
+        "symbol": "test_haiku_audit_fixes.py",
+        "symbol_id": "test_haiku_audit_fixes_py",
+        "type": "file"
+      }
+    ]
+  },
   "FILE-TESTS-TEST-IGNORED-FILES-PY": {
     "name": "File tests/test_ignored_files.py",
     "category": "file_index",

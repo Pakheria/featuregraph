@@ -58,11 +58,11 @@ graph TD
 | Feature ID | Feature Name | Description | Depends On | Called By | Exact Line References |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`ANNOTATOR-01`** | **Suggestion** | — | — | `[ANNOTATOR-02]` `[ANNOTATOR-03]` | [`featuregraph/core/annotator.py#L49-L56`](featuregraph/core/annotator.py#L49-L56) |
-| **`ANNOTATOR-02`** | **Suggest python** | — | `[ANNOTATOR-01]` | `[ANNOTATOR-05]` | [`featuregraph/core/annotator.py#L135-L181`](featuregraph/core/annotator.py#L135-L181) |
-| **`ANNOTATOR-03`** | **Suggest typescript** | — | `[ANNOTATOR-01]` | `[ANNOTATOR-05]` | [`featuregraph/core/annotator.py#L197-L235`](featuregraph/core/annotator.py#L197-L235) |
-| **`ANNOTATOR-04`** | **Apply suggestions** | — | `[LEXMASK-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L346-L416`](featuregraph/core/annotator.py#L346-L416) |
-| **`ANNOTATOR-05`** | **Collect suggestions** | — | `[ANNOTATOR-02]` `[ANNOTATOR-03]` `[PARSER_GENERIC-01]` `[SCANNER-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L424-L462`](featuregraph/core/annotator.py#L424-L462) |
-| **`CLI-01`** | **Main** | — | `[ANNOTATOR-04]` `[ANNOTATOR-05]` `[GIT_HOOK-01]` `[GIT_HOOK-02]` `[GIT_HOOK-03]` `[GRAPH-04]` `[JSON_FORMATT-01]` `[JSON_FORMATT-03]` `[MARKDOWN_FOR-01]` `[MARKDOWN_FOR-03]` `[SCANNER-01]` `[SCANNER-02]` `[SCANNER-03]` `[SKILL-01]` | — | [`featuregraph/cli.py#L203-L725`](featuregraph/cli.py#L203-L725) |
+| **`ANNOTATOR-02`** | **Suggest python** | — | `[ANNOTATOR-01]` | `[ANNOTATOR-05]` | [`featuregraph/core/annotator.py#L146-L197`](featuregraph/core/annotator.py#L146-L197) |
+| **`ANNOTATOR-03`** | **Suggest typescript** | — | `[ANNOTATOR-01]` | `[ANNOTATOR-05]` | [`featuregraph/core/annotator.py#L213-L256`](featuregraph/core/annotator.py#L213-L256) |
+| **`ANNOTATOR-04`** | **Apply suggestions** | — | `[LEXMASK-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L372-L442`](featuregraph/core/annotator.py#L372-L442) |
+| **`ANNOTATOR-05`** | **Collect suggestions** | — | `[ANNOTATOR-02]` `[ANNOTATOR-03]` `[PARSER_GENERIC-01]` `[SCANNER-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L450-L491`](featuregraph/core/annotator.py#L450-L491) |
+| **`CLI-01`** | **Main** | — | `[ANNOTATOR-04]` `[ANNOTATOR-05]` `[GIT_HOOK-01]` `[GIT_HOOK-02]` `[GIT_HOOK-03]` `[GRAPH-04]` `[JSON_FORMATT-01]` `[JSON_FORMATT-03]` `[MARKDOWN_FOR-01]` `[MARKDOWN_FOR-03]` `[SCANNER-01]` `[SCANNER-02]` `[SCANNER-03]` `[SKILL-01]` | — | [`featuregraph/cli.py#L213-L755`](featuregraph/cli.py#L213-L755) |
 | **`DEP_RESOLVER-01`** | **Dependency Resolver** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/dependency_resolver.py#L183-L480`](featuregraph/core/dependency_resolver.py#L183-L480) |
 | **`DEP_RESOLVER-02`** | **Register symbols** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/dependency_resolver.py#L196-L216`](featuregraph/core/dependency_resolver.py#L196-L216) |
 | **`DEP_RESOLVER-03`** | **Resolve dependencies for file** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/dependency_resolver.py#L286-L310`](featuregraph/core/dependency_resolver.py#L286-L310) |
@@ -76,6 +76,7 @@ graph TD
 | **`FILE-TESTS-TEST-DEPENDENCY-RESOLVER-PY`** | **File tests/test_dependency_resolver.py** | — | — | — | [`tests/test_dependency_resolver.py#L1-L166`](tests/test_dependency_resolver.py#L1-L166) |
 | **`FILE-TESTS-TEST-FRESHNESS-MANIFEST-PY`** | **File tests/test_freshness_manifest.py** | — | — | — | [`tests/test_freshness_manifest.py#L1-L255`](tests/test_freshness_manifest.py#L1-L255) |
 | **`FILE-TESTS-TEST-GIT-HOOK-PY`** | **File tests/test_git_hook.py** | — | — | — | [`tests/test_git_hook.py#L1-L107`](tests/test_git_hook.py#L1-L107) |
+| **`FILE-TESTS-TEST-HAIKU-AUDIT-FIXES-PY`** | **File tests/test_haiku_audit_fixes.py** | — | — | — | [`tests/test_haiku_audit_fixes.py#L1-L231`](tests/test_haiku_audit_fixes.py#L1-L231) |
 | **`FILE-TESTS-TEST-IGNORED-FILES-PY`** | **File tests/test_ignored_files.py** | — | — | — | [`tests/test_ignored_files.py#L1-L70`](tests/test_ignored_files.py#L1-L70) |
 | **`FILE-TESTS-TEST-LEXMASK-PY`** | **File tests/test_lexmask.py** | — | — | — | [`tests/test_lexmask.py#L1-L259`](tests/test_lexmask.py#L1-L259) |
 | **`FILE-TESTS-TEST-MARKDOWN-FORMATTER-PY`** | **File tests/test_markdown_formatter.py** | — | — | — | [`tests/test_markdown_formatter.py#L1-L57`](tests/test_markdown_formatter.py#L1-L57) |
@@ -99,23 +100,23 @@ graph TD
 | **`JSON_FORMATT-01`** | **Jsonformatter** | — | — | `[CLI-01]` | [`featuregraph/formatters/json_formatter.py#L14-L164`](featuregraph/formatters/json_formatter.py#L14-L164) |
 | **`JSON_FORMATT-02`** | **Format** | — | — | `[JSON_FORMATT-03]` | [`featuregraph/formatters/json_formatter.py#L76-L87`](featuregraph/formatters/json_formatter.py#L76-L87) |
 | **`JSON_FORMATT-03`** | **Write to file** | — | `[JSON_FORMATT-02]` | `[CLI-01]` | [`featuregraph/formatters/json_formatter.py#L91-L94`](featuregraph/formatters/json_formatter.py#L91-L94) |
-| **`LEXMASK-01`** | **Classify source characters** | — | — | `[ANNOTATOR-04]` `[PARSER_GENERIC-01]` | [`featuregraph/core/lexmask.py#L90-L232`](featuregraph/core/lexmask.py#L90-L232) |
+| **`LEXMASK-01`** | **Classify source characters** | — | — | `[ANNOTATOR-04]` `[PARSER_GENERIC-01]` | [`featuregraph/core/lexmask.py#L104-L249`](featuregraph/core/lexmask.py#L104-L249) |
 | **`MARKDOWN_FOR-01`** | **Markdown formatter** | — | — | `[CLI-01]` | [`featuregraph/formatters/markdown_formatter.py#L6-L110`](featuregraph/formatters/markdown_formatter.py#L6-L110) |
 | **`MARKDOWN_FOR-02`** | **Format** | — | — | `[MARKDOWN_FOR-03]` | [`featuregraph/formatters/markdown_formatter.py#L30-L104`](featuregraph/formatters/markdown_formatter.py#L30-L104) |
 | **`MARKDOWN_FOR-03`** | **Write to file** | — | `[MARKDOWN_FOR-02]` | `[CLI-01]` | [`featuregraph/formatters/markdown_formatter.py#L108-L110`](featuregraph/formatters/markdown_formatter.py#L108-L110) |
 | **`PARSER_GENERIC-01`** | **Generic Feature Parser** | — | `[LEXMASK-01]` | `[ANNOTATOR-05]` `[SCANNER-01]` | [`featuregraph/core/parser_generic.py#L69-L233`](featuregraph/core/parser_generic.py#L69-L233) |
-| **`PARSER_PY-01`** | **Python feature parser** | — | — | — | [`featuregraph/core/parser_py.py#L121-L233`](featuregraph/core/parser_py.py#L121-L233) |
-| **`PARSER_PY-02`** | **Parse file** | — | — | — | [`featuregraph/core/parser_py.py#L126-L233`](featuregraph/core/parser_py.py#L126-L233) |
+| **`PARSER_PY-01`** | **Python feature parser** | — | — | — | [`featuregraph/core/parser_py.py#L121-L243`](featuregraph/core/parser_py.py#L121-L243) |
+| **`PARSER_PY-02`** | **Parse file** | — | — | — | [`featuregraph/core/parser_py.py#L126-L243`](featuregraph/core/parser_py.py#L126-L243) |
 | **`PARSER_TS-01`** | **Type script feature parser** | — | — | — | [`featuregraph/core/parser_ts.py#L275-L350`](featuregraph/core/parser_ts.py#L275-L350) |
 | **`PARSER_TS-02`** | **Parse file** | — | — | — | [`featuregraph/core/parser_ts.py#L280-L350`](featuregraph/core/parser_ts.py#L280-L350) |
-| **`SCANNER-01`** | **Workspace scanner** | — | `[DEP_RESOLVER-01]` `[DEP_RESOLVER-02]` `[DEP_RESOLVER-03]` `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-05]` `[PARSER_GENERIC-01]` | `[ANNOTATOR-05]` `[CLI-01]` | [`featuregraph/core/scanner.py#L148-L424`](featuregraph/core/scanner.py#L148-L424) |
-| **`SCANNER-02`** | **Detect subprojects** | — | — | `[CLI-01]` | [`featuregraph/core/scanner.py#L161-L171`](featuregraph/core/scanner.py#L161-L171) |
-| **`SCANNER-03`** | **Scan** | — | `[DEP_RESOLVER-01]` `[DEP_RESOLVER-02]` `[DEP_RESOLVER-03]` `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-05]` | `[CLI-01]` | [`featuregraph/core/scanner.py#L293-L403`](featuregraph/core/scanner.py#L293-L403) |
+| **`SCANNER-01`** | **Workspace scanner** | — | `[DEP_RESOLVER-01]` `[DEP_RESOLVER-02]` `[DEP_RESOLVER-03]` `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-05]` `[PARSER_GENERIC-01]` | `[ANNOTATOR-05]` `[CLI-01]` | [`featuregraph/core/scanner.py#L152-L428`](featuregraph/core/scanner.py#L152-L428) |
+| **`SCANNER-02`** | **Detect subprojects** | — | — | `[CLI-01]` | [`featuregraph/core/scanner.py#L165-L175`](featuregraph/core/scanner.py#L165-L175) |
+| **`SCANNER-03`** | **Scan** | — | `[DEP_RESOLVER-01]` `[DEP_RESOLVER-02]` `[DEP_RESOLVER-03]` `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-05]` | `[CLI-01]` | [`featuregraph/core/scanner.py#L297-L407`](featuregraph/core/scanner.py#L297-L407) |
 | **`SKILL-01`** | **Skill Manager** | — | — | `[CLI-01]` | [`featuregraph/skills/skill_manager.py#L9-L51`](featuregraph/skills/skill_manager.py#L9-L51) |
 | **`TEST_SCANNER-01`** | **Test graph dependencies** | — | `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-04]` | — | [`tests/test_scanner.py#L10-L18`](tests/test_scanner.py#L10-L18) |
 | **`TEST_SCANNER-02`** | **Test orphan detection** | — | `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-03]` | — | [`tests/test_scanner.py#L21-L24`](tests/test_scanner.py#L21-L24) |
 | **`TEST_SCANNER-03`** | **Test duplicate ID warning** | — | `[GRAPH-01]` `[GRAPH-02]` | — | [`tests/test_scanner.py#L27-L46`](tests/test_scanner.py#L27-L46) |
-**Isolated features** (no dependencies, no dependents — verify intent): `FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY`, `FILE-FEATUREGRAPH-CORE-TAGS-PY`, `FILE-FEATUREGRAPH-INIT-PY`, `FILE-FEATUREGRAPH-SKILLS-INIT-PY`, `FILE-TESTS-TEST-ANNOTATOR-PY`, `FILE-TESTS-TEST-CJS-COVERAGE-PY`, `FILE-TESTS-TEST-CLI-JSON-PY`, `FILE-TESTS-TEST-DEPENDENCY-RESOLVER-PY`, `FILE-TESTS-TEST-FRESHNESS-MANIFEST-PY`, `FILE-TESTS-TEST-GIT-HOOK-PY` (+16 more)
+**Isolated features** (no dependencies, no dependents — verify intent): `FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY`, `FILE-FEATUREGRAPH-CORE-TAGS-PY`, `FILE-FEATUREGRAPH-INIT-PY`, `FILE-FEATUREGRAPH-SKILLS-INIT-PY`, `FILE-TESTS-TEST-ANNOTATOR-PY`, `FILE-TESTS-TEST-CJS-COVERAGE-PY`, `FILE-TESTS-TEST-CLI-JSON-PY`, `FILE-TESTS-TEST-DEPENDENCY-RESOLVER-PY`, `FILE-TESTS-TEST-FRESHNESS-MANIFEST-PY`, `FILE-TESTS-TEST-GIT-HOOK-PY` (+17 more)
 
 ---
 

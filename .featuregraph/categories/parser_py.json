@@ -6,7 +6,7 @@
         "file": "featuregraph/core/parser_py.py",
         "lines": [
           121,
-          233
+          243
         ],
         "symbol": "PythonFeatureParser",
         "symbol_id": "PythonFeatureParser",
@@ -21,7 +21,7 @@
         "file": "featuregraph/core/parser_py.py",
         "lines": [
           126,
-          233
+          243
         ],
         "symbol": "parse_file",
         "symbol_id": "featuregraph.core.parser_py.parse_file",

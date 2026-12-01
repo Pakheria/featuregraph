@@ -25,7 +25,7 @@ class JSONFormatter:
 
         # Extract from prefix before '-' (e.g. AUTH-01 -> auth, ROUTE-LOGIN -> api_routes)
         if "-" in feat_id:
-            prefix = feat_id.split("-")[0].lower()
+            prefix = re.sub(r"[^a-z0-9_]", "_", feat_id.split("-")[0].lower()).strip("_")
             if prefix == "route":
                 # Check file location if available
                 locs = data.get("locations", [])
@@ -35,7 +35,7 @@ class JSONFormatter:
                     if len(parts) > 1:
                         return re.sub(r"[^a-zA-Z0-9_]", "_", parts[-2].lower()).strip("_")
                 return "routes"
-            return prefix
+            return prefix or "general"
 
         return "general"
 

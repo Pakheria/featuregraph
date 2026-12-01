@@ -86,6 +86,20 @@ def _regex_allowed(source: str, i: int) -> bool:
 # a real tokenizer is the upgrade if either ever matters.
 
 
+def _rust_char_literal(source: str, i: int) -> bool:
+    """True when the quote at *i* opens a Rust char literal, not a lifetime."""
+    n = len(source)
+    if i + 2 < n and source[i + 1] not in ("'", "\\", "\r", "\n") and source[i + 2] == "'":
+        return True
+    if i + 2 < n and source[i + 1] == "\\":
+        for j in range(i + 2, min(n, i + 12)):
+            if source[j] in "\r\n":
+                return False
+            if source[j] == "'":
+                return True
+    return False
+
+
 # @feature [LEXMASK-01] Classify source characters
 def classify(source: str, lang: str = "other") -> bytearray:
     """Per-character classes: CODE, STRING or COMMENT (same length as source)."""
@@ -204,6 +218,9 @@ def classify(source: str, lang: str = "other") -> bytearray:
             i += 1
             continue
         if ch == "'" or ch == '"':
+            if lang == "rust" and ch == "'" and not _rust_char_literal(source, i):
+                i += 1  # lifetime or label, never a char literal
+                continue
             if flags["triple"] and source.startswith(ch * 3, i):
                 cls[i] = cls[i + 1] = cls[i + 2] = STRING
                 stack.append(["triple", ch])

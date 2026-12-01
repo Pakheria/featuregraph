@@ -117,7 +117,7 @@ featuregraph impact --diff
 featuregraph impact --staged
 featuregraph impact --diff --json
 ```
-Reports `touched`, `downstream` (transitive `called_by`), `affected_endpoints`, `boundaries` crossed, `invariants` to preserve, and `tests` to run. Run `featuregraph impact --diff` **before** editing shared code so you know which callers and endpoints you can break.
+Reports `touched`, `downstream` (transitive `called_by`), `affected_endpoints`, `boundaries` crossed, `invariants` to preserve, and `tests` to run. Run `featuregraph impact <feature_id>` **before** editing shared code so you know which callers and endpoints you can break; run `featuregraph impact --diff` after editing to verify the blast radius, then `featuregraph check --strict`.
 
 ### Check (enforcement gate, exit 0 = pass / 1 = fail)
 ```bash
@@ -166,7 +166,7 @@ Feature IDs: `[A-Za-z0-9_-]+`, normalised to UPPER.
 Symbol IDs are separate aliases. Each tagged location gets its bare symbol when unique, or a deterministic path-qualified ID on collision (e.g. `web.app.layout` vs `web.app.docs.layout`). `query`/`search` resolve feature IDs, qualified symbol IDs, and unambiguous bare symbols; an ambiguous bare name exits 1 with candidates. Inferred call edges use the same qualification with path affinity (same file > same directory > longest shared path); equally-near ties keep all candidate IDs rather than dropping the edge.
 
 Tag rules:
-- Tags must sit on a real comment line. Text inside strings, template literals, and block comments is ignored by every parser.
+- Tags must sit on a real comment line. Text inside strings, template literals, and Python docstrings is ignored by every parser. Real comment lines are honoured in every language, including `//`, `#`, and `/* ... */`.
 - Python: place the tag within 6 lines above the `def`/`class`. Docstrings are not scanned.
 - TypeScript/JS: place the tag above the export; the parser associates the export within 6 lines below it.
 - Other languages: place the tag above the declaration; the parser looks 6 lines below.
@@ -195,7 +195,7 @@ def charge(...):
 
 ### Anti-slop workflow (use on every non-trivial change)
 
-1. `featuregraph impact --diff` before editing shared code: know the callers, endpoints, and contracts you can break.
+1. `featuregraph impact <feature_id>` before editing shared code: know the callers, endpoints, and contracts you can break. After editing, `featuregraph impact --diff` verifies the blast radius.
 2. Read only the reported `#Lstart-Lend` spans; preserve listed `invariants`.
 3. Tag new security-relevant entry points `@boundary`, repeatable `@invariant`, and `@test`.
 4. Run the reported `tests`.

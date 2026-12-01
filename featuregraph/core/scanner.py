@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from . import lexmask
 from .dependency_resolver import DependencyResolver, assign_symbol_ids
 from .graph import FeatureGraph
 from .parser_generic import GenericFeatureParser
@@ -45,17 +46,20 @@ def _parse_file(path: Path) -> list[dict[str, Any]]:
 
 
 def _has_syntax_error(path: Path) -> bool:
-    """True when *path* is unreadable or fails Python AST parsing."""
+    """True when *path* is unreadable, fails Python AST parsing, or has unbalanced JS/TS braces."""
     try:
         source = path.read_bytes()
     except OSError:
         return True
-    if path.suffix != ".py":
+    if path.suffix == ".py":
+        try:
+            ast.parse(source, filename=str(path))
+        except (SyntaxError, ValueError):
+            return True
         return False
-    try:
-        ast.parse(source, filename=str(path))
-    except (SyntaxError, ValueError):
-        return True
+    if path.suffix in (".ts", ".tsx", ".js", ".jsx"):
+        code = lexmask.code_only(source.decode("utf-8", errors="replace"), "js")
+        return code.count("{") != code.count("}")
     return False
 
 
@@ -290,7 +294,7 @@ class WorkspaceScanner:
                 item["feature_id"] = f"{feature_id}-{digest}"
 
     # @feature [SCANNER-03] Scan
-    def scan(self) -> FeatureGraph:
+    def scan(self, quiet: bool = False) -> FeatureGraph:
         graph = FeatureGraph()
         resolver = DependencyResolver()
 
@@ -321,7 +325,7 @@ class WorkspaceScanner:
         all_features = [item for _, _, parsed in scanned_files for item in parsed]
         self._disambiguate_auto_ids(all_features)
 
-        if unparsed:
+        if unparsed and not quiet:
             sample = ", ".join(unparsed[:3])
             suffix = f" (+{len(unparsed) - 3} more)" if len(unparsed) > 3 else ""
             print(
@@ -376,7 +380,7 @@ class WorkspaceScanner:
             for dep in deps
             if dep not in graph.nodes
         })
-        if unresolved:
+        if unresolved and not quiet:
             sample = ", ".join(f"{feat} → {dep}" for feat, dep in unresolved[:3])
             suffix = "…" if len(unresolved) > 3 else ""
             print(

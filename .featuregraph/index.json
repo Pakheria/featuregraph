@@ -2,14 +2,14 @@
   "_meta": {
     "generator": "featuregraph",
     "version": "0.1.0",
-    "total_features": 58,
-    "tree_hash": "fe1f0be08dc452de25d2bb49ebca077d0a2554ce65044020cdcf764551b0cdc2",
+    "total_features": 59,
+    "tree_hash": "b9a06b2f363cb411858e420781775f667404a9e23386462537fb15328f7983bd",
     "status": "partial",
-    "total_files": 36,
-    "indexed_files": 36,
+    "total_files": 37,
+    "indexed_files": 37,
     "unindexed_files": 0,
     "unparsed_syntax_errors": 0,
-    "file_level_files": 22,
+    "file_level_files": 23,
     "cycles": 0,
     "duplicate_ids": 0,
     "unresolved_depends": 0,
@@ -54,8 +54,8 @@
         {
           "file": "featuregraph/cli.py",
           "lines": [
-            203,
-            725
+            213,
+            755
           ],
           "symbol": "main",
           "symbol_id": "main",
@@ -94,8 +94,8 @@
         {
           "file": "featuregraph/core/annotator.py",
           "lines": [
-            135,
-            181
+            146,
+            197
           ],
           "symbol": "suggest_python",
           "symbol_id": "suggest_python",
@@ -115,8 +115,8 @@
         {
           "file": "featuregraph/core/annotator.py",
           "lines": [
-            197,
-            235
+            213,
+            256
           ],
           "symbol": "suggest_typescript",
           "symbol_id": "suggest_typescript",
@@ -136,8 +136,8 @@
         {
           "file": "featuregraph/core/annotator.py",
           "lines": [
-            346,
-            416
+            372,
+            442
           ],
           "symbol": "apply_suggestions",
           "symbol_id": "apply_suggestions",
@@ -160,8 +160,8 @@
         {
           "file": "featuregraph/core/annotator.py",
           "lines": [
-            424,
-            462
+            450,
+            491
           ],
           "symbol": "collect_suggestions",
           "symbol_id": "collect_suggestions",
@@ -336,8 +336,8 @@
         {
           "file": "featuregraph/core/lexmask.py",
           "lines": [
-            90,
-            232
+            104,
+            249
           ],
           "symbol": "classify",
           "symbol_id": "classify",
@@ -390,7 +390,7 @@
           "file": "featuregraph/core/parser_py.py",
           "lines": [
             121,
-            233
+            243
           ],
           "symbol": "PythonFeatureParser",
           "symbol_id": "PythonFeatureParser",
@@ -405,7 +405,7 @@
           "file": "featuregraph/core/parser_py.py",
           "lines": [
             126,
-            233
+            243
           ],
           "symbol": "parse_file",
           "symbol_id": "featuregraph.core.parser_py.parse_file",
@@ -462,8 +462,8 @@
         {
           "file": "featuregraph/core/scanner.py",
           "lines": [
-            148,
-            424
+            152,
+            428
           ],
           "symbol": "WorkspaceScanner",
           "symbol_id": "WorkspaceScanner",
@@ -480,8 +480,8 @@
         {
           "file": "featuregraph/core/scanner.py",
           "lines": [
-            161,
-            171
+            165,
+            175
           ],
           "symbol": "detect_subprojects",
           "symbol_id": "detect_subprojects",
@@ -506,8 +506,8 @@
         {
           "file": "featuregraph/core/scanner.py",
           "lines": [
-            293,
-            403
+            297,
+            407
           ],
           "symbol": "scan",
           "symbol_id": "scan",
@@ -825,6 +825,22 @@
           ],
           "symbol": "test_git_hook.py",
           "symbol_id": "test_git_hook_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-HAIKU-AUDIT-FIXES-PY": {
+      "name": "File tests/test_haiku_audit_fixes.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_haiku_audit_fixes.py",
+          "lines": [
+            1,
+            231
+          ],
+          "symbol": "test_haiku_audit_fixes.py",
+          "symbol_id": "test_haiku_audit_fixes_py",
           "type": "file"
         }
       ]

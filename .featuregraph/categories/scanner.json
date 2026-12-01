@@ -18,8 +18,8 @@
       {
         "file": "featuregraph/core/scanner.py",
         "lines": [
-          148,
-          424
+          152,
+          428
         ],
         "symbol": "WorkspaceScanner",
         "symbol_id": "WorkspaceScanner",
@@ -36,8 +36,8 @@
       {
         "file": "featuregraph/core/scanner.py",
         "lines": [
-          161,
-          171
+          165,
+          175
         ],
         "symbol": "detect_subprojects",
         "symbol_id": "detect_subprojects",
@@ -62,8 +62,8 @@
       {
         "file": "featuregraph/core/scanner.py",
         "lines": [
-          293,
-          403
+          297,
+          407
         ],
         "symbol": "scan",
         "symbol_id": "scan",

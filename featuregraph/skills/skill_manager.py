@@ -12,9 +12,9 @@ class SkillManager:
     @staticmethod
     def get_skill_content() -> str:
         skill_file = _SKILL_DIR / "SKILL.md"
-        if skill_file.exists():
-            return skill_file.read_text(encoding="utf-8")
-        return __doc__ or ""
+        if not skill_file.exists():
+            raise FileNotFoundError(f"Packaged SKILL.md not found at {skill_file}")
+        return skill_file.read_text(encoding="utf-8")
 
     @staticmethod
     def install_workspace_skill(project_root: Path) -> Path:

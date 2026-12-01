@@ -192,12 +192,22 @@ class PythonFeatureParser:
                 if feat_match:
                     feat_id = feat_match.group(1).upper()
                     desc = feat_match.group(2) or (docstring.split("\n")[0] if docstring else node_name)
+                    is_endpoint = any(
+                        _is_route_decorator(d)
+                        for d in getattr(node, "decorator_list", ())
+                    )
+                    if isinstance(node, ast.ClassDef):
+                        node_type = "class"
+                    elif is_endpoint:
+                        node_type = "endpoint"
+                    else:
+                        node_type = "function"
                     results.append({
                         "feature_id": feat_id,
                         "name": desc,
                         "symbol": node_name,
                         "qualname": node_qual,
-                        "type": "class" if isinstance(node, ast.ClassDef) else "function",
+                        "type": node_type,
                         "start_line": start_line,
                         "end_line": end_line,
                         "depends_on": deps,

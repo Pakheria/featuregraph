@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import NoReturn
 
 # Support running as a standalone script or installed module
 if __name__ == "__main__" and __package__ is None:
@@ -26,24 +27,30 @@ from featuregraph.hooks.git_hook import GitHookManager
 from featuregraph.skills.skill_manager import SkillManager
 
 
-def _guard_fresh(root: Path, index_file: Path, force: bool) -> None:
+def _fail(msg: str, as_json: bool = False, stderr: bool = False) -> NoReturn:
+    """Print a plain or JSON error and exit 1."""
+    if as_json:
+        print(json.dumps({"error": msg}, indent=2))
+    else:
+        print(msg, file=sys.stderr if stderr else sys.stdout)
+    sys.exit(1)
+
+
+def _guard_fresh(root: Path, index_file: Path, force: bool, as_json: bool = False) -> None:
     """Refuse stale results; the recorded stat fingerprint must match the current tree."""
     if force or not index_file.is_file():
         return
     try:
         meta = json.loads(index_file.read_text(encoding="utf-8")).get("_meta", {})
     except OSError as exc:
-        print(f"Error: cannot read index {index_file}: {exc}", file=sys.stderr)
-        sys.exit(1)
+        _fail(f"Error: cannot read index {index_file}: {exc}", as_json, stderr=True)
     except ValueError as exc:
-        print(f"Error: corrupt index {index_file}: {exc}. Run 'featuregraph scan'.", file=sys.stderr)
-        sys.exit(1)
+        _fail(f"Error: corrupt index {index_file}: {exc}. Run 'featuregraph scan'.", as_json, stderr=True)
     recorded = meta.get("tree_hash")
     if not recorded:
         return  # ponytail: indexes that predate fingerprints skip the check
     if WorkspaceScanner(root).tree_hash() != recorded:
-        print("index is stale (tree changed since scan); run: featuregraph scan", file=sys.stderr)
-        sys.exit(1)
+        _fail("index is stale (tree changed since scan); run: featuregraph scan", as_json, stderr=True)
 
 def _print_ambiguous(query: str, candidates, as_json: bool):
     if as_json:
@@ -81,7 +88,7 @@ def _lookup_feature(features: dict, query: str, as_json: bool):
     return None, None
 
 
-_HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+_HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 # Boundaries that count as an explicit access guard for an endpoint.
 _GUARD_BOUNDARIES = {"auth", "admin", "tenant", "internal"}
 
@@ -112,10 +119,13 @@ def _git_changed_lines(root: Path, staged: bool) -> list[tuple[str, int, int]]:
         else:
             match = _HUNK_RE.match(line)
             if match and current:
-                start = int(match.group(1))
-                count = int(match.group(2) or 1)
-                if count > 0:
-                    changed.append((current, start, start + count - 1))
+                # Pre-edit range: pure deletions have new_count == 0 but still own old lines.
+                old_start = int(match.group(1))
+                old_count = int(match.group(2) or 1)
+                if old_count == 0:
+                    changed.append((current, old_start, old_start))
+                else:
+                    changed.append((current, old_start, old_start + old_count - 1))
     return changed
 
 
@@ -312,7 +322,7 @@ def main():
                 print(f"⚡ [FeatureGraph] Multi-Project Workspace detected ({len(subprojects)} projects: {', '.join(subprojects)})")
             print(f"⚡ [FeatureGraph] Scanning codebase in {root}...")
 
-        graph = scanner.scan()
+        graph = scanner.scan(quiet=quiet)
         graph_dict = graph.to_dict()
 
         fg_dir = root / ".featuregraph"
@@ -373,7 +383,7 @@ def main():
 > 4. `_meta.status != ok` is only broken when `unparsed_syntax_errors > 0` — fix the syntax error, then rescan. Files indexed at file granularity (`FILE-*`, tests/scripts/config) do not invalidate the manifest; they are counted in `_meta.file_level_files`.
 > 5. `_meta.file_level_files` counts files indexed only at file granularity (data/shell/config or no named symbols); query them by `FILE-...` ID.
 > 6. If `query` refuses as stale, run `featuregraph scan`.
-> 7. Before editing shared code: run `featuregraph impact --diff` and honour the reported callers, endpoints, `boundaries`, `invariants`, and `tests`.
+> 7. Before editing shared code: run `featuregraph impact <feature_id>` for its callers, endpoints, `boundaries`, `invariants`, and `tests`. After editing: run `featuregraph impact --diff` to verify the blast radius, then `featuregraph check --strict`.
 > 8. Declare contracts on comment lines: `@boundary [auth, tenant]`, `@invariant <rule>` (repeatable), `@test <path>::<nodeid>`.
 > 9. Before reporting a task complete: run the reported tests and `featuregraph check --strict`.
 > Do NOT execute recursive ListDir sweeps or multi-file exploratory reads.
@@ -402,23 +412,22 @@ def main():
         if not idx_file.exists():
             idx_file = root / "FEATURE_INDEX.json"
         if not idx_file.exists():
-            print(f"Error: Feature index not found under {root}. Run 'featuregraph scan' first.")
-            sys.exit(1)
+            _fail(
+                f"Error: Feature index not found under {root}. Run 'featuregraph scan' first.",
+                args.json,
+            )
 
-        _guard_fresh(root, idx_file, args.force)
+        _guard_fresh(root, idx_file, args.force, as_json=args.json)
         try:
             data = json.loads(idx_file.read_text(encoding="utf-8"))
         except OSError as exc:
-            print(f"Error: cannot read index {idx_file}: {exc}", file=sys.stderr)
-            sys.exit(1)
+            _fail(f"Error: cannot read index {idx_file}: {exc}", args.json, stderr=True)
         except ValueError as exc:
-            print(f"Error: corrupt index {idx_file}: {exc}. Run 'featuregraph scan'.", file=sys.stderr)
-            sys.exit(1)
+            _fail(f"Error: corrupt index {idx_file}: {exc}. Run 'featuregraph scan'.", args.json, stderr=True)
         features = data.get("features", {})
         feat_id, feat = _lookup_feature(features, args.feature_id, args.json)
         if not feat:
-            print(f"Feature '{args.feature_id.upper()}' not found in index.")
-            sys.exit(1)
+            _fail(f"Feature '{args.feature_id.upper()}' not found in index.", args.json)
 
         if args.json:
             print(json.dumps({"id": feat_id, **feat}, indent=2))
@@ -441,10 +450,15 @@ def main():
         idx_file = root / ".featuregraph" / "index.json"
 
         if not manifest_file.exists() and not idx_file.exists():
-            print(f"Error: No .featuregraph index found under {root}. Run 'featuregraph scan' first.")
-            sys.exit(1)
+            _fail(
+                f"Error: No .featuregraph index found under {root}. Run 'featuregraph scan' first.",
+                args.json,
+            )
 
-        _guard_fresh(root, idx_file if idx_file.exists() else manifest_file, args.force)
+        _guard_fresh(
+            root, idx_file if idx_file.exists() else manifest_file, args.force,
+            as_json=args.json,
+        )
         query_text = args.query
         q_lower = query_text.lower()
         q_words = set(q_lower.split())
@@ -458,13 +472,23 @@ def main():
                 try:
                     cat_data = json.loads(cat_json.read_text(encoding="utf-8"))
                 except (OSError, ValueError) as exc:
-                    print(f"Error: corrupt category file {cat_json}: {exc}. Run 'featuregraph scan'.", file=sys.stderr)
-                    sys.exit(1)
+                    _fail(
+                        f"Error: corrupt category file {cat_json}: {exc}. Run 'featuregraph scan'.",
+                        args.json,
+                        stderr=True,
+                    )
                 for fid, fmeta in cat_data.items():
                     features[fid] = fmeta
                     categories[fid] = cat_name
         elif idx_file.exists():
-            idx_data = json.loads(idx_file.read_text(encoding="utf-8"))
+            try:
+                idx_data = json.loads(idx_file.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                _fail(
+                    f"Error: corrupt index {idx_file}: {exc}. Run 'featuregraph scan'.",
+                    args.json,
+                    stderr=True,
+                )
             for fid, fmeta in idx_data.get("features", {}).items():
                 features[fid] = fmeta
                 categories[fid] = fmeta.get("category", "core")
@@ -520,36 +544,33 @@ def main():
         if not idx_file.exists():
             idx_file = root / "FEATURE_INDEX.json"
         if not idx_file.exists():
-            print(f"Error: Feature index not found under {root}. Run 'featuregraph scan' first.")
-            sys.exit(1)
+            _fail(
+                f"Error: Feature index not found under {root}. Run 'featuregraph scan' first.",
+                args.json,
+            )
         try:
             data = json.loads(idx_file.read_text(encoding="utf-8"))
         except OSError as exc:
-            print(f"Error: cannot read index {idx_file}: {exc}", file=sys.stderr)
-            sys.exit(1)
+            _fail(f"Error: cannot read index {idx_file}: {exc}", args.json, stderr=True)
         except ValueError as exc:
-            print(f"Error: corrupt index {idx_file}: {exc}. Run 'featuregraph scan'.", file=sys.stderr)
-            sys.exit(1)
+            _fail(f"Error: corrupt index {idx_file}: {exc}. Run 'featuregraph scan'.", args.json, stderr=True)
         features = data.get("features", {})
 
         if not args.target and not (args.diff or args.staged):
-            print("Error: pass a feature/symbol ID, or --diff/--staged.", file=sys.stderr)
-            sys.exit(1)
+            _fail("Error: pass a feature/symbol ID, or --diff/--staged.", args.json, stderr=True)
 
         # No freshness guard: --diff exists precisely because the tree moved past the index.
         seeds: set[str] = set()
         if args.target:
             feat_id, feat = _lookup_feature(features, args.target, args.json)
             if not feat:
-                print(f"Feature '{args.target.upper()}' not found in index.")
-                sys.exit(1)
+                _fail(f"Feature '{args.target.upper()}' not found in index.", args.json)
             seeds.add(feat_id)
         if args.diff or args.staged:
             try:
                 changed = _git_changed_lines(root, args.staged)
             except (OSError, RuntimeError) as exc:
-                print(f"Error: cannot read git diff in {root}: {exc}", file=sys.stderr)
-                sys.exit(1)
+                _fail(f"Error: cannot read git diff in {root}: {exc}", args.json, stderr=True)
             seeds |= _features_touching(features, changed)
 
         report = _build_impact(features, seeds)
@@ -584,13 +605,19 @@ def main():
             features = scanner.scan().to_dict()
             meta = scanner.scan_meta()
         elif not idx_file.is_file():
+            if args.json:
+                _fail(f"index missing at {idx_file}; run 'featuregraph scan'", True)
             errors.append(f"index missing at {idx_file}; run 'featuregraph scan'")
         else:
             try:
                 data = json.loads(idx_file.read_text(encoding="utf-8"))
             except OSError as exc:
+                if args.json:
+                    _fail(f"cannot read index {idx_file}: {exc}", True)
                 errors.append(f"cannot read index {idx_file}: {exc}")
             except ValueError as exc:
+                if args.json:
+                    _fail(f"corrupt index {idx_file}: {exc}; run 'featuregraph scan'", True)
                 errors.append(f"corrupt index {idx_file}: {exc}; run 'featuregraph scan'")
             else:
                 meta = data.get("_meta", {}) or {}
@@ -599,7 +626,10 @@ def main():
                 if not recorded:
                     errors.append("index has no tree_hash fingerprint; run 'featuregraph scan'")
                 elif WorkspaceScanner(root).tree_hash() != recorded:
-                    errors.append("index is stale (tree changed since scan); run 'featuregraph scan'")
+                    msg = "index is stale (tree changed since scan); run 'featuregraph scan'"
+                    if args.json:
+                        _fail(msg, True)
+                    errors.append(msg)
 
         def _count(key: str) -> int:
             value = meta.get(key)

@@ -122,17 +122,33 @@ def _lexer_lang(lang: str) -> str:
     return "js" if lang == "typescript" else lang
 
 
-def _next_feat_id(used: dict[str, int], cat: str, slug: str) -> str:
-    """Return a deterministic feature ID, incrementing a dedup counter if needed."""
+def _next_feat_id(
+    used: dict[str, int],
+    cat: str,
+    slug: str,
+    reserved: set[str] | frozenset[str] = frozenset(),
+) -> str:
+    """Return a deterministic feature ID that never collides with an existing tag."""
     counter = used.setdefault(f"{cat}:{slug}", 0) + 1
     used[f"{cat}:{slug}"] = counter
     if counter == 1:
-        return f"{cat.upper()}-{slug.upper()}"
-    return f"{cat.upper()}-{slug.upper()}-{counter - 1:02d}"
+        feat_id = f"{cat.upper()}-{slug.upper()}"
+    else:
+        feat_id = f"{cat.upper()}-{slug.upper()}-{counter - 1:02d}"
+    while feat_id in reserved:
+        counter += 1
+        used[f"{cat}:{slug}"] = counter
+        feat_id = f"{cat.upper()}-{slug.upper()}-{counter - 1:02d}"
+    return feat_id
 
 
 # @feature [ANNOTATOR-02] Suggest python
-def suggest_python(file_path: Path, root: Path, used_ids: dict[str, int]) -> list[Suggestion]:
+def suggest_python(
+    file_path: Path,
+    root: Path,
+    used_ids: dict[str, int],
+    reserved: set[str] | frozenset[str] = frozenset(),
+) -> list[Suggestion]:
     """Return Suggestion objects for un-annotated Python symbols."""
     try:
         source = file_path.read_text(encoding="utf-8")
@@ -162,7 +178,7 @@ def suggest_python(file_path: Path, root: Path, used_ids: dict[str, int]) -> lis
         first_line = min([node.lineno] + [d.lineno for d in node.decorator_list])
         cat = _category_from_path(rel)
         slug = _to_slug(name)
-        feat_id = _next_feat_id(used_ids, cat, slug)
+        feat_id = _next_feat_id(used_ids, cat, slug, reserved)
         human   = _human_name(name, rel)
         indent  = _leading_indent(lines, first_line)
 
@@ -194,7 +210,12 @@ _TS_EXPORT_RE = re.compile(
 
 
 # @feature [ANNOTATOR-03] Suggest typescript
-def suggest_typescript(file_path: Path, root: Path, used_ids: dict[str, int]) -> list[Suggestion]:
+def suggest_typescript(
+    file_path: Path,
+    root: Path,
+    used_ids: dict[str, int],
+    reserved: set[str] | frozenset[str] = frozenset(),
+) -> list[Suggestion]:
     """Return Suggestion objects for un-annotated TypeScript/JS exports."""
     try:
         content = file_path.read_text(encoding="utf-8")
@@ -218,7 +239,7 @@ def suggest_typescript(file_path: Path, root: Path, used_ids: dict[str, int]) ->
 
         cat = _category_from_path(rel)
         slug = _to_slug(name)
-        feat_id = _next_feat_id(used_ids, cat, slug)
+        feat_id = _next_feat_id(used_ids, cat, slug, reserved)
         human   = _human_name(name, rel)
 
         results.append(Suggestion(
@@ -246,7 +267,12 @@ _GENERIC_DECL_RE = re.compile(
 )
 
 
-def suggest_generic(file_path: Path, root: Path, used_ids: dict[str, int]) -> list[Suggestion]:
+def suggest_generic(
+    file_path: Path,
+    root: Path,
+    used_ids: dict[str, int],
+    reserved: set[str] | frozenset[str] = frozenset(),
+) -> list[Suggestion]:
     """Return Suggestion objects for un-annotated Go, Rust, Java, C#, PHP, Ruby, etc. symbols."""
     try:
         content = file_path.read_text(encoding="utf-8", errors="replace")
@@ -273,7 +299,7 @@ def suggest_generic(file_path: Path, root: Path, used_ids: dict[str, int]) -> li
 
         cat = _category_from_path(rel)
         slug = _to_slug(name)
-        feat_id = _next_feat_id(used_ids, cat, slug)
+        feat_id = _next_feat_id(used_ids, cat, slug, reserved)
         human = _human_name(name, rel)
 
         results.append(Suggestion(
@@ -441,21 +467,24 @@ def collect_suggestions(
     scanner = WorkspaceScanner(root)
     scanner.ignore_patterns |= set(extra_ignore or set())
     used_ids: dict[str, int] = {}  # "cat:slug" -> count
+    reserved: set[str] = set()
+    for path_obj in scanner._source_files():
+        reserved |= _feature_ids(path_obj[0])
     all_suggestions: list[Suggestion] = []
 
     for path_obj in scanner.iter_files():
         if path_obj.suffix == ".py":
-            sug = suggest_python(path_obj, root, used_ids)
+            sug = suggest_python(path_obj, root, used_ids, reserved)
             sug.sort(key=lambda s: s.line)
             all_suggestions.extend(sug)
         elif path_obj.suffix in {".ts", ".tsx", ".js", ".jsx"}:
-            sug = suggest_typescript(path_obj, root, used_ids)
+            sug = suggest_typescript(path_obj, root, used_ids, reserved)
             sug.sort(key=lambda s: s.line)
             all_suggestions.extend(sug)
         else:
             from .parser_generic import GenericFeatureParser
             if GenericFeatureParser.is_supported(path_obj):
-                sug = suggest_generic(path_obj, root, used_ids)
+                sug = suggest_generic(path_obj, root, used_ids, reserved)
                 sug.sort(key=lambda s: s.line)
                 all_suggestions.extend(sug)
 
