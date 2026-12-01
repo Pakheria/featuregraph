@@ -1,18 +1,32 @@
 # FastAPI + React FeatureGraph Demo
 
-Try FeatureGraph in 10 seconds inside this directory:
+A self-contained, pre-indexed demo showing `featuregraph impact` and `featuregraph check --strict` across a Python backend (`api/`) and React frontend (`web/`).
+
+- Pre-generated Tier-1 manifest: [`.featuregraph/manifest.json`](.featuregraph/manifest.json)
+- Pre-generated dependency graph: [`.featuregraph/graph.md`](.featuregraph/graph.md)
+
+## Try it in 10 seconds
 
 ```bash
+pip install featuregraph-cli
 cd examples/fastapi-react-demo
 
-# 1. Scan & build .featuregraph/
-featuregraph scan
-
-# 2. Inspect blast radius before editing auth
+# 1. Inspect blast radius before editing auth (callers, endpoints, boundaries, invariants, tests)
 featuregraph impact DEMO-AUTH
 
-# 3. Run the strict security gate (passes)
+# 2. Run the strict security gate (passes)
 featuregraph check --strict
+
+# 3. Run the tests linked by @test tags
+pytest
 ```
 
-To see `--strict` catch an unguarded endpoint: remove `admin=Depends(require_admin)` from `export_users` in `api/routes.py`, run `featuregraph scan`, and re-run `featuregraph check --strict` — it exits `1` flagging `DEMO-EXPORT-ROUTE`.
+## Trigger a strict gate failure
+
+Remove `admin=Depends(require_admin)` from `export_users` in `api/routes.py`, then run:
+
+```bash
+featuregraph check --rescan --strict
+```
+
+FeatureGraph exits `1` and flags `DEMO-EXPORT-ROUTE` as an unguarded endpoint with no `@boundary` and no auth dependency.

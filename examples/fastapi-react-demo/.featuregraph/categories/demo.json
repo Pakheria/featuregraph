@@ -1,0 +1,138 @@
+{
+  "DEMO-AUTH": {
+    "name": "Admin JWT session gate",
+    "called_by": [
+      "DEMO-CHARGE-ROUTE",
+      "DEMO-EXPORT-ROUTE"
+    ],
+    "boundaries": [
+      "auth",
+      "admin"
+    ],
+    "invariants": [
+      "Never trust client-supplied role headers; verify signed session claims."
+    ],
+    "tests": [
+      "tests/test_auth.py::test_require_admin_rejects_non_admin"
+    ],
+    "locations": [
+      {
+        "file": "api/auth.py",
+        "lines": [
+          5,
+          8
+        ],
+        "symbol": "require_admin",
+        "symbol_id": "require_admin",
+        "type": "function"
+      }
+    ]
+  },
+  "DEMO-BILLING": {
+    "name": "Charge tenant account",
+    "called_by": [
+      "DEMO-CHARGE-ROUTE"
+    ],
+    "boundaries": [
+      "auth",
+      "tenant"
+    ],
+    "invariants": [
+      "Amounts stay in integer cents; idempotency_key prevents double-charging."
+    ],
+    "tests": [
+      "tests/test_billing.py::test_charge_is_idempotent"
+    ],
+    "locations": [
+      {
+        "file": "api/billing.py",
+        "lines": [
+          5,
+          8
+        ],
+        "symbol": "charge_account",
+        "symbol_id": "charge_account",
+        "type": "function"
+      }
+    ]
+  },
+  "DEMO-HEALTH": {
+    "name": "Health check",
+    "boundaries": [
+      "public"
+    ],
+    "locations": [
+      {
+        "file": "api/routes.py",
+        "lines": [
+          23,
+          24
+        ],
+        "symbol": "health",
+        "symbol_id": "health",
+        "type": "endpoint"
+      }
+    ]
+  },
+  "DEMO-CHARGE-ROUTE": {
+    "name": "Billing charge endpoint",
+    "depends_on": [
+      "DEMO-AUTH",
+      "DEMO-BILLING"
+    ],
+    "called_by": [
+      "DEMO-UI-BILLING"
+    ],
+    "tests": [
+      "tests/test_routes.py::test_post_charge_requires_admin"
+    ],
+    "locations": [
+      {
+        "file": "api/routes.py",
+        "lines": [
+          30,
+          31
+        ],
+        "symbol": "post_charge",
+        "symbol_id": "post_charge",
+        "type": "endpoint"
+      }
+    ]
+  },
+  "DEMO-EXPORT-ROUTE": {
+    "name": "Export users endpoint",
+    "depends_on": [
+      "DEMO-AUTH"
+    ],
+    "locations": [
+      {
+        "file": "api/routes.py",
+        "lines": [
+          36,
+          37
+        ],
+        "symbol": "export_users",
+        "symbol_id": "export_users",
+        "type": "endpoint"
+      }
+    ]
+  },
+  "DEMO-UI-BILLING": {
+    "name": "Billing charge button",
+    "depends_on": [
+      "DEMO-CHARGE-ROUTE"
+    ],
+    "locations": [
+      {
+        "file": "web/BillingCard.tsx",
+        "lines": [
+          1,
+          8
+        ],
+        "symbol": "BillingCard",
+        "symbol_id": "BillingCard",
+        "type": "component"
+      }
+    ]
+  }
+}

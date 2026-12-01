@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "generator": "featuregraph",
+    "version": "0.1.0",
+    "total_features": 10,
+    "tree_hash": "0e5cd67ffb871f0a4de8d13ca8b37813640de24b8c9cdd34b4838dd2e620e98d",
+    "status": "partial",
+    "total_files": 8,
+    "indexed_files": 8,
+    "unindexed_files": 0,
+    "unparsed_syntax_errors": 0,
+    "file_level_files": 4,
+    "cycles": 0,
+    "duplicate_ids": 0,
+    "unresolved_depends": 0,
+    "total_categories": 2,
+    "instruction": "Read this manifest to find the category, then read only .featuregraph/categories/<category>.json for exact lines (#Lstart-Lend)."
+  },
+  "categories": {
+    "demo": {
+      "DEMO-AUTH": "Admin JWT session gate",
+      "DEMO-BILLING": "Charge tenant account",
+      "DEMO-CHARGE-ROUTE": "Billing charge endpoint",
+      "DEMO-EXPORT-ROUTE": "Export users endpoint",
+      "DEMO-HEALTH": "Health check",
+      "DEMO-UI-BILLING": "Billing charge button"
+    },
+    "file_index": {
+      "FILE-TESTS-CONFTEST-PY": "File tests/conftest.py",
+      "FILE-TESTS-TEST-AUTH-PY": "File tests/test_auth.py",
+      "FILE-TESTS-TEST-BILLING-PY": "File tests/test_billing.py",
+      "FILE-TESTS-TEST-ROUTES-PY": "File tests/test_routes.py"
+    }
+  }
+}

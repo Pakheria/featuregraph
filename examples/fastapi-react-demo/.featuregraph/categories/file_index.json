@@ -1,0 +1,66 @@
+{
+  "FILE-TESTS-CONFTEST-PY": {
+    "name": "File tests/conftest.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/conftest.py",
+        "lines": [
+          1,
+          6
+        ],
+        "symbol": "conftest.py",
+        "symbol_id": "conftest_py",
+        "type": "file"
+      }
+    ]
+  },
+  "FILE-TESTS-TEST-AUTH-PY": {
+    "name": "File tests/test_auth.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_auth.py",
+        "lines": [
+          1,
+          13
+        ],
+        "symbol": "test_auth.py",
+        "symbol_id": "test_auth_py",
+        "type": "file"
+      }
+    ]
+  },
+  "FILE-TESTS-TEST-BILLING-PY": {
+    "name": "File tests/test_billing.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_billing.py",
+        "lines": [
+          1,
+          14
+        ],
+        "symbol": "test_billing.py",
+        "symbol_id": "test_billing_py",
+        "type": "file"
+      }
+    ]
+  },
+  "FILE-TESTS-TEST-ROUTES-PY": {
+    "name": "File tests/test_routes.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_routes.py",
+        "lines": [
+          1,
+          21
+        ],
+        "symbol": "test_routes.py",
+        "symbol_id": "test_routes_py",
+        "type": "file"
+      }
+    ]
+  }
+}

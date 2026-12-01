@@ -1,0 +1,220 @@
+{
+  "_meta": {
+    "generator": "featuregraph",
+    "version": "0.1.0",
+    "total_features": 10,
+    "tree_hash": "0e5cd67ffb871f0a4de8d13ca8b37813640de24b8c9cdd34b4838dd2e620e98d",
+    "status": "partial",
+    "total_files": 8,
+    "indexed_files": 8,
+    "unindexed_files": 0,
+    "unparsed_syntax_errors": 0,
+    "file_level_files": 4,
+    "cycles": 0,
+    "duplicate_ids": 0,
+    "unresolved_depends": 0,
+    "instruction": "Inspect [locations] for exact #Lstart-Lend before reading source code. Check [depends_on] to preserve cross-cutting invariants."
+  },
+  "features": {
+    "DEMO-AUTH": {
+      "name": "Admin JWT session gate",
+      "called_by": [
+        "DEMO-CHARGE-ROUTE",
+        "DEMO-EXPORT-ROUTE"
+      ],
+      "boundaries": [
+        "auth",
+        "admin"
+      ],
+      "invariants": [
+        "Never trust client-supplied role headers; verify signed session claims."
+      ],
+      "tests": [
+        "tests/test_auth.py::test_require_admin_rejects_non_admin"
+      ],
+      "locations": [
+        {
+          "file": "api/auth.py",
+          "lines": [
+            5,
+            8
+          ],
+          "symbol": "require_admin",
+          "symbol_id": "require_admin",
+          "type": "function"
+        }
+      ]
+    },
+    "DEMO-BILLING": {
+      "name": "Charge tenant account",
+      "called_by": [
+        "DEMO-CHARGE-ROUTE"
+      ],
+      "boundaries": [
+        "auth",
+        "tenant"
+      ],
+      "invariants": [
+        "Amounts stay in integer cents; idempotency_key prevents double-charging."
+      ],
+      "tests": [
+        "tests/test_billing.py::test_charge_is_idempotent"
+      ],
+      "locations": [
+        {
+          "file": "api/billing.py",
+          "lines": [
+            5,
+            8
+          ],
+          "symbol": "charge_account",
+          "symbol_id": "charge_account",
+          "type": "function"
+        }
+      ]
+    },
+    "DEMO-HEALTH": {
+      "name": "Health check",
+      "boundaries": [
+        "public"
+      ],
+      "locations": [
+        {
+          "file": "api/routes.py",
+          "lines": [
+            23,
+            24
+          ],
+          "symbol": "health",
+          "symbol_id": "health",
+          "type": "endpoint"
+        }
+      ]
+    },
+    "DEMO-CHARGE-ROUTE": {
+      "name": "Billing charge endpoint",
+      "depends_on": [
+        "DEMO-AUTH",
+        "DEMO-BILLING"
+      ],
+      "called_by": [
+        "DEMO-UI-BILLING"
+      ],
+      "tests": [
+        "tests/test_routes.py::test_post_charge_requires_admin"
+      ],
+      "locations": [
+        {
+          "file": "api/routes.py",
+          "lines": [
+            30,
+            31
+          ],
+          "symbol": "post_charge",
+          "symbol_id": "post_charge",
+          "type": "endpoint"
+        }
+      ]
+    },
+    "DEMO-EXPORT-ROUTE": {
+      "name": "Export users endpoint",
+      "depends_on": [
+        "DEMO-AUTH"
+      ],
+      "locations": [
+        {
+          "file": "api/routes.py",
+          "lines": [
+            36,
+            37
+          ],
+          "symbol": "export_users",
+          "symbol_id": "export_users",
+          "type": "endpoint"
+        }
+      ]
+    },
+    "FILE-TESTS-CONFTEST-PY": {
+      "name": "File tests/conftest.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/conftest.py",
+          "lines": [
+            1,
+            6
+          ],
+          "symbol": "conftest.py",
+          "symbol_id": "conftest_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-AUTH-PY": {
+      "name": "File tests/test_auth.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_auth.py",
+          "lines": [
+            1,
+            13
+          ],
+          "symbol": "test_auth.py",
+          "symbol_id": "test_auth_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-BILLING-PY": {
+      "name": "File tests/test_billing.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_billing.py",
+          "lines": [
+            1,
+            14
+          ],
+          "symbol": "test_billing.py",
+          "symbol_id": "test_billing_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-ROUTES-PY": {
+      "name": "File tests/test_routes.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_routes.py",
+          "lines": [
+            1,
+            21
+          ],
+          "symbol": "test_routes.py",
+          "symbol_id": "test_routes_py",
+          "type": "file"
+        }
+      ]
+    },
+    "DEMO-UI-BILLING": {
+      "name": "Billing charge button",
+      "depends_on": [
+        "DEMO-CHARGE-ROUTE"
+      ],
+      "locations": [
+        {
+          "file": "web/BillingCard.tsx",
+          "lines": [
+            1,
+            8
+          ],
+          "symbol": "BillingCard",
+          "symbol_id": "BillingCard",
+          "type": "component"
+        }
+      ]
+    }
+  }
+}

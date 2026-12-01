@@ -3,11 +3,11 @@
 > **AST-indexed feature topology maps for AI coding agents: exact line spans, inferred call edges, and a contract gate for changes. Zero runtime dependencies.**
 
 [![PyPI version](https://img.shields.io/pypi/v/featuregraph-cli.svg)](https://pypi.org/project/featuregraph-cli/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Pakheria/featuregraph/blob/main/LICENSE)
+[![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue)](https://github.com/Pakheria/featuregraph/blob/main/pyproject.toml)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Pakheria%2Ffeaturegraph-black?logo=github)](https://github.com/Pakheria/featuregraph)
 
-![FeatureGraph Demo — impact & strict security gate](assets/demo.gif)
+![FeatureGraph Demo — impact & strict security gate](https://raw.githubusercontent.com/Pakheria/featuregraph/main/assets/demo.gif)
 
 ---
 
@@ -307,7 +307,7 @@ Drop FeatureGraph into pull requests to block stale indexes, broken `@depends`, 
     featuregraph check --rescan --strict
 ```
 
-Want to try `impact` and `check --strict` in 10 seconds? See [`examples/fastapi-react-demo/`](examples/fastapi-react-demo/README.md).
+Want to try `impact` and `check --strict` in 10 seconds? See [`examples/fastapi-react-demo/`](https://github.com/Pakheria/featuregraph/tree/main/examples/fastapi-react-demo).
 
 ---
 
