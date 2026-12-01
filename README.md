@@ -292,4 +292,4 @@ featuregraph hook --uninstall
 
 ## 📄 License
 
-MIT © [ProximaLink](https://proximalink.pk) / [Faizan Haroon](https://github.com/Pakheria)
+MIT © [ProximaLink](https://proximalink.pk) / [Pakheria](https://github.com/Pakheria)
