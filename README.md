@@ -62,6 +62,13 @@ Inference is textual/AST based, not a full type-checker. It resolves names by pa
 | `AGENTS.md` | Agent short-circuit directive (read the manifest first) |
 | `.git/hooks/pre-commit` | Rescans and stages `.featuregraph/` when it is not gitignored |
 
+Draft 2020-12 JSON Schemas are available for the [manifest](schemas/v1/manifest.schema.json),
+[unified index](schemas/v1/index.schema.json), and [category files](schemas/v1/category.schema.json).
+Use the matching schema for each artifact, including the category schema for every file in
+`.featuregraph/categories/`. For offline validation, register the local schema files under
+their `$id` values so the manifest and category schemas can resolve their shared index definitions.
+The `v1` schema version is independent of the generator version in `_meta.version`.
+
 `_meta.tree_hash` is a SHA-256 over sorted `(relative path, file bytes)` plus `.featureignore`. Content hashing means a `touch` or a checkout without edits is a no-op, and a same-size edit is still detected. `query`/`search` refuse stale results unless `--force` is passed.
 
 `_meta.status` is `ok` (everything parsed), `partial` (some files yielded no named symbols), or `empty` (no features). A Python AST syntax error or a brace-unbalanced JS/TS file is the only thing that makes the manifest unreliable, reported as `unparsed_syntax_errors > 0`. Files indexed at file granularity (tests, scripts, configs) are reported separately as `_meta.file_level_files` and do not invalidate the manifest.

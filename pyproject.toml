@@ -32,7 +32,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.6"]
+dev = ["pytest>=8.0", "ruff>=0.6", "jsonschema>=4.18", "referencing>=0.28.4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

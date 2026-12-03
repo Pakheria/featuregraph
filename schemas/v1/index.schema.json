@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Pakheria/featuregraph/main/schemas/v1/index.schema.json",
+  "title": "FeatureGraph unified index v1",
+  "description": "The complete feature map and its scan metadata.",
+  "type": "object",
+  "required": ["_meta", "features"],
+  "additionalProperties": false,
+  "properties": {
+    "_meta": { "$ref": "#/$defs/metadata" },
+    "features": { "$ref": "#/$defs/featureMap" }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "line": { "type": "integer", "minimum": 1 },
+    "stringList": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["generator", "version", "total_features", "instruction"],
+      "properties": {
+        "generator": { "const": "featuregraph" },
+        "version": { "type": "string", "minLength": 1 },
+        "total_features": { "$ref": "#/$defs/count" },
+        "instruction": { "type": "string" },
+        "tree_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "status": { "enum": ["ok", "partial", "empty"] },
+        "total_files": { "$ref": "#/$defs/count" },
+        "indexed_files": { "$ref": "#/$defs/count" },
+        "unindexed_files": { "$ref": "#/$defs/count" },
+        "unparsed_syntax_errors": { "$ref": "#/$defs/count" },
+        "file_level_files": { "$ref": "#/$defs/count" },
+        "cycles": { "$ref": "#/$defs/count" },
+        "duplicate_ids": { "$ref": "#/$defs/count" },
+        "unresolved_depends": { "$ref": "#/$defs/count" },
+        "diagnostics": { "$ref": "#/$defs/diagnostics" }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "description": "Emitted when there are cycles, duplicate feature IDs, or unresolved dependencies.",
+      "required": ["cycles", "duplicate_ids", "unresolved_depends"],
+      "properties": {
+        "cycles": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stringList", "minItems": 2 }
+        },
+        "duplicate_ids": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature_id", "files"],
+            "properties": {
+              "feature_id": { "type": "string" },
+              "files": { "$ref": "#/$defs/stringList" }
+            }
+          }
+        },
+        "unresolved_depends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stringList",
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "featureMap": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/feature" }
+    },
+    "feature": {
+      "type": "object",
+      "required": ["name", "locations"],
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "depends_on": { "$ref": "#/$defs/stringList" },
+        "called_by": { "$ref": "#/$defs/stringList" },
+        "boundaries": { "$ref": "#/$defs/stringList" },
+        "invariants": { "$ref": "#/$defs/stringList" },
+        "tests": { "$ref": "#/$defs/stringList" },
+        "locations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/location" }
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["file", "symbol", "type"],
+      "anyOf": [
+        { "required": ["lines"] },
+        { "required": ["start_line", "end_line"] }
+      ],
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "lines": {
+          "description": "Inclusive, one-based start and end line numbers.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/line" }
+        },
+        "start_line": { "$ref": "#/$defs/line" },
+        "end_line": { "$ref": "#/$defs/line" },
+        "symbol": { "type": "string" },
+        "symbol_id": { "type": "string" },
+        "type": { "type": "string" }
+      }
+    }
+  }
+}
