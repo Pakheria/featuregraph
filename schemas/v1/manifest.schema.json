@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Pakheria/featuregraph/main/schemas/v1/manifest.schema.json",
+  "title": "FeatureGraph manifest v1",
+  "description": "Feature names grouped by category, with scan metadata.",
+  "type": "object",
+  "required": ["_meta", "categories"],
+  "additionalProperties": false,
+  "properties": {
+    "_meta": {
+      "$ref": "index.schema.json#/$defs/metadata",
+      "required": ["total_categories"],
+      "properties": {
+        "total_categories": { "$ref": "index.schema.json#/$defs/count" }
+      }
+    },
+    "categories": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "string" }
+      }
+    }
+  }
+}
