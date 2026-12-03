@@ -145,7 +145,7 @@ featuregraph impact --diff            # verify the blast radius of the change
 featuregraph check --strict
 ```
 
-Prints `touched` features, transitive `downstream` callers, `affected_endpoints`, `boundaries` crossed, `invariants` to preserve, and `tests` to run. Add `--json` for agents, or `--staged` to inspect staged changes instead of the working tree.
+Prints `touched` features, transitive `downstream` callers, `affected_endpoints`, `boundaries` crossed, `invariants` to preserve, and `tests` to run. Add `--json` for agents, or `--staged` to inspect staged changes instead of the working tree. Add `--markdown` for a compact table to post as a PR comment (it can't be combined with `--json`).
 
 **Before declaring a task complete:**
 
@@ -269,6 +269,7 @@ featuregraph search "parser" --dir ./app --json
 featuregraph impact AUTH-01
 featuregraph impact --diff
 featuregraph impact --staged --json
+featuregraph impact --diff --markdown
 
 # Enforcement gate (exit 0 = pass, 1 = fail)
 featuregraph check
