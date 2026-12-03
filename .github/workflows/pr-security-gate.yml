@@ -1,0 +1,107 @@
+name: PR Security Gate
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  static-diff-audit:
+    runs-on: ubuntu-latest
+    # SECURITY: Never check out or execute fork code in pull_request_target.
+    # This job only inspects the PR diff and file list via the GitHub REST API.
+    steps:
+      - name: Audit PR diff for hidden Unicode, prompt injections, deps, and high-risk changes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+
+            const filesResp = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            });
+
+            const hardBlocks = [];
+            const reviewFlags = [];
+
+            const SENSITIVE_PATHS = [
+              '.github/workflows/',
+              'action.yml',
+              '.pre-commit-hooks.yaml',
+              'SKILL.md',
+              'AGENTS.md',
+              'featuregraph/hooks/',
+            ];
+
+            const PROMPT_INJECTION_RE = /ignore\s+(all\s+)?previous|system\s+prompt|you\s+are\s+now|disregard\s+all|<\/?system>|exfiltrat/i;
+            const SUSPICIOUS_CALL_RE = /\b(eval|exec|__import__|compile|os\.system|os\.popen|subprocess|urllib|requests|http\.client|socket|base64|pickle|marshal|ctypes|shutil\.rmtree)\b/;
+
+            const isHiddenChar = (cp) => {
+              if (cp >= 0xE0000 && cp <= 0xE007F) return `Unicode Tag U+${cp.toString(16).toUpperCase()}`;
+              if ([0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0xFEFF, 0x00AD, 0x061C].includes(cp)) {
+                return `Invisible/Bidi U+${cp.toString(16).toUpperCase()}`;
+              }
+              if ((cp >= 0x202A && cp <= 0x202E) || (cp >= 0x2066 && cp <= 0x2069)) {
+                return `Bidi Override U+${cp.toString(16).toUpperCase()}`;
+              }
+              return null;
+            };
+
+            for (const f of filesResp) {
+              const filename = f.filename;
+              if (SENSITIVE_PATHS.some((s) => filename.startsWith(s) || filename.includes(s))) {
+                reviewFlags.push(`Touches sensitive path: \`${filename}\``);
+              }
+              if (!f.patch) continue;
+
+              const addedLines = f.patch
+                .split('\n')
+                .filter((line) => line.startsWith('+') && !line.startsWith('+++'));
+
+              for (const line of addedLines) {
+                for (const ch of line) {
+                  const flag = isHiddenChar(ch.codePointAt(0));
+                  if (flag) {
+                    hardBlocks.push(`Hidden/Trojan Unicode (${flag}) in \`${filename}\``);
+                    break;
+                  }
+                }
+                if (PROMPT_INJECTION_RE.test(line)) {
+                  hardBlocks.push(`Possible prompt-injection text in \`${filename}\`: \`${line.slice(0, 100)}\``);
+                }
+                if (filename === 'pyproject.toml' && /^\+\s*dependencies\s*=\s*\[.+\]/.test(line)) {
+                  hardBlocks.push(`Core runtime dependency added in \`pyproject.toml\` (FeatureGraph must keep \`dependencies = []\`)`);
+                }
+                if (!filename.startsWith('tests/') && SUSPICIOUS_CALL_RE.test(line)) {
+                  reviewFlags.push(`High-risk call in \`${filename}\`: \`${line.slice(0, 100)}\``);
+                }
+              }
+            }
+
+            if (hardBlocks.length > 0 || reviewFlags.length > 0) {
+              const sections = [];
+              if (hardBlocks.length > 0) {
+                sections.push('### Blocked (Must Fix)\n' + [...new Set(hardBlocks)].slice(0, 10).map((x) => `- ${x}`).join('\n'));
+              }
+              if (reviewFlags.length > 0) {
+                sections.push('### Maintainer Security Review Required\n' + [...new Set(reviewFlags)].slice(0, 10).map((x) => `- ${x}`).join('\n'));
+              }
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pull_number,
+                body: `## Automated PR Security Gate\n\n${sections.join('\n\n')}`,
+              });
+            }
+
+            if (hardBlocks.length > 0) {
+              core.setFailed(`PR Security Gate blocked: ${hardBlocks[0]}`);
+            }
