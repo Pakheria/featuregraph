@@ -21,6 +21,14 @@ from featuregraph.core.annotator import (
 )
 from featuregraph.core.dependency_resolver import build_symbol_aliases
 from featuregraph.core.scanner import WorkspaceScanner
+from featuregraph.core.stats import (
+    StatsError,
+    compute_stats,
+    is_endpoint,
+    is_guarded_endpoint,
+    load_index,
+    render_text,
+)
 from featuregraph.formatters.json_formatter import JSONFormatter
 from featuregraph.formatters.markdown_formatter import MarkdownFormatter
 from featuregraph.hooks.git_hook import GitHookManager
@@ -89,8 +97,6 @@ def _lookup_feature(features: dict, query: str, as_json: bool):
 
 
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
-# Boundaries that count as an explicit access guard for an endpoint.
-_GUARD_BOUNDARIES = {"auth", "admin", "tenant", "internal"}
 
 
 def _git_changed_lines(root: Path, staged: bool) -> list[tuple[str, int, int]]:
@@ -228,25 +234,11 @@ def _render_impact_markdown(report: dict) -> str:
 
 
 def _unguarded_endpoints(features: dict) -> list[str]:
-    unguarded: list[str] = []
-    for feat_id, feat in features.items():
-        is_endpoint = (
-            feat_id.startswith("ROUTE-")
-            or feat.get("type") == "endpoint"
-            or any(loc.get("type") == "endpoint" for loc in feat.get("locations", []))
-        )
-        if not is_endpoint:
-            continue
-        if feat.get("boundaries"):
-            continue
-        guarded = any(
-            {str(name).lower() for name in features.get(dep, {}).get("boundaries", [])}
-            & _GUARD_BOUNDARIES
-            for dep in feat.get("depends_on", [])
-        )
-        if not guarded:
-            unguarded.append(feat_id)
-    return sorted(unguarded)
+    return sorted(
+        feat_id
+        for feat_id, feat in features.items()
+        if is_endpoint(feat_id, feat) and not is_guarded_endpoint(feat, features)
+    )
 
 
 # @feature [CLI-01] Main
@@ -303,6 +295,14 @@ def main():
     check_parser.add_argument("--strict", action="store_true", help="Also fail on cycles and unguarded API endpoints")
     check_parser.add_argument("--rescan", action="store_true", help="Run a fresh scan before checking")
     check_parser.add_argument("--json", action="store_true", help="Machine-readable JSON output (for agents/CI)")
+
+    # Command: stats
+    stats_parser = subparsers.add_parser(
+        "stats",
+        help="Graph health summary from the existing index (no rescan)"
+    )
+    stats_parser.add_argument("--dir", default=".", help="Project root containing .featuregraph/ (default: .)")
+    stats_parser.add_argument("--json", action="store_true", help="Machine-readable JSON output (for agents/CI)")
 
     # Command: hook
     hook_parser = subparsers.add_parser("hook", help="Install or remove git pre-commit hook")
@@ -714,6 +714,18 @@ def main():
                 print(f"  ℹ {warning}")
         if not ok:
             sys.exit(1)
+
+    elif args.command == "stats":
+        root = Path(args.dir).resolve()
+        try:
+            stats = compute_stats(load_index(root))
+        except StatsError as exc:
+            _fail(f"Error: {exc}", args.json, stderr=True)
+
+        if args.json:
+            print(json.dumps(stats, indent=2, sort_keys=True))
+        else:
+            print(render_text(stats))
 
     elif args.command == "hook":
         root = Path(".").resolve()

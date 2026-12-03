@@ -99,6 +99,13 @@ featuregraph annotate --yes
 featuregraph annotate --dir ./src --yes --limit 50
 ```
 
+### Graph health summary
+```bash
+featuregraph stats
+featuregraph stats --json
+```
+Reads the existing `.featuregraph/index.json` without rescanning or rewriting it. Reports feature/edge/category counts, node types, guarded and unguarded endpoints, file-level fallbacks, and the top five features by fan-in.
+
 ### Query a feature
 ```bash
 featuregraph query AUTH-01

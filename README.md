@@ -75,6 +75,49 @@ The `v1` schema version is independent of the generator version in `_meta.versio
 
 ---
 
+## Graph Health Summary
+
+`featuregraph stats` reads the existing `.featuregraph/index.json` and prints a concise graph health summary. It never rescans source files, checks the tree hash, or rewrites the index.
+
+```bash
+featuregraph stats
+featuregraph stats --json
+featuregraph stats --dir ./app
+```
+
+```text
+=======================================================
+  FEATUREGRAPH STATS — graph health summary
+=======================================================
+Features    : 65
+Edges       : 49
+Categories  : 16
+  • annotator: 5
+  • cli: 1
+  • demo: 6
+  • file_index: 23
+  ...
+Node types  :
+  • class: 11
+  • component: 1
+  • endpoint: 3
+  • file: 23
+  • function: 27
+Endpoints   : 3 (3 guarded, 0 unguarded)
+File-level fallbacks : 23
+Top fan-in  :
+  • GRAPH-01: 5
+  • GRAPH-02: 5
+  • ANNOTATOR-01: 2
+  • DEMO-AUTH: 2
+  • DEP_RESOLVER-01: 2
+=======================================================
+```
+
+`--json` emits only the statistics object on stdout with deterministic category, type, and fan-in ordering. Fan-in is the number of distinct dependents; ties break by feature ID. `top_fan_in` includes only nodes with at least one incoming dependency. If the index is missing or corrupt, the command exits `1` and tells you to run `featuregraph scan`.
+
+---
+
 ## 🧠 Dependency Resolution
 
 - **Python:** AST call sites, decorator references, class bases, and dependency-injection wrappers (`Depends`, `Security`, `Body`, `Header`, `Cookie`). Import aliases (`import x as y`, `from m import a as b`) resolve to the original symbol.
@@ -282,6 +325,10 @@ featuregraph impact --diff --markdown
 featuregraph check
 featuregraph check --strict
 featuregraph check --strict --rescan --json
+
+# Graph health summary from the existing index (no rescan)
+featuregraph stats
+featuregraph stats --json
 
 # Agent skills
 featuregraph skill --install
