@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- `featuregraph stats` command for a deterministic graph health summary from the existing index, with `--json` output.
 - Composite GitHub Action (`action.yml`) for drop-in CI gating with `featuregraph check`.
 - Pre-commit hook definitions (`.pre-commit-hooks.yaml`) for `featuregraph-check` and `featuregraph-check-strict`.
 - OSS governance and contributor onboarding files (`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, GitHub issue/PR templates).
