@@ -187,6 +187,46 @@ def _build_impact(features: dict, seeds: set[str]) -> dict:
     }
 
 
+_MD_MAX_ITEMS = 10
+
+
+def _md_cell(items: list[str], *, code: bool = True, sep: str = ", ") -> str:
+    """Items for a Markdown table cell, capped at _MD_MAX_ITEMS."""
+    if not items:
+        return "_none_"
+    shown = []
+    for item in items[:_MD_MAX_ITEMS]:
+        text = str(item).replace("\r", " ").replace("\n", " ").replace("|", "\\|")
+        shown.append(f"`{text}`" if code else text)
+    cell = sep.join(shown)
+    hidden = len(items) - _MD_MAX_ITEMS
+    if hidden > 0:
+        cell += f" (+{hidden} more)"
+    return cell
+
+
+def _render_impact_markdown(report: dict) -> str:
+    """Render an impact report as a compact Markdown summary for PR comments."""
+
+    lines = ["### FeatureGraph Impact", ""]
+    if not report["touched"]:
+        lines.append("No indexed features affected.")
+        return "\n".join(lines)
+
+    boundaries = _md_cell(report["boundaries"])
+    invariants = _md_cell(report["invariants"], code=False, sep="; ")
+    lines += [
+        "| Category | Items |",
+        "| --- | --- |",
+        f"| Touched features | {_md_cell(report['touched'])} |",
+        f"| Transitive callers | {_md_cell(report['downstream'])} |",
+        f"| Affected endpoints | {_md_cell(report['affected_endpoints'])} |",
+        f"| Boundaries / Invariants | **Boundaries:** {boundaries}<br>**Invariants:** {invariants} |",
+        f"| Recommended tests | {_md_cell(report['tests'])} |",
+    ]
+    return "\n".join(lines)
+
+
 def _unguarded_endpoints(features: dict) -> list[str]:
     unguarded: list[str] = []
     for feat_id, feat in features.items():
@@ -252,6 +292,7 @@ def main():
     impact_parser.add_argument("--diff", action="store_true", help="Use changed lines from `git diff` as the target")
     impact_parser.add_argument("--staged", action="store_true", help="Use changed lines from `git diff --cached`")
     impact_parser.add_argument("--json", action="store_true", help="Machine-readable JSON output (for agents/CI)")
+    impact_parser.add_argument("--markdown", action="store_true", help="Markdown summary for PR comments")
 
     # Command: check
     check_parser = subparsers.add_parser(
@@ -539,6 +580,8 @@ def main():
             print(f"No match for '{query_text}'. Try 'featuregraph scan' or inspect .featuregraph/graph.md.")
 
     elif args.command == "impact":
+        if args.json and args.markdown:
+            _fail("Error: --json and --markdown cannot be combined. Choose one output format.", stderr=True)
         root = Path(args.dir).resolve()
         idx_file = root / ".featuregraph" / "index.json"
         if not idx_file.exists():
@@ -576,6 +619,8 @@ def main():
         report = _build_impact(features, seeds)
         if args.json:
             print(json.dumps(report, indent=2))
+        elif args.markdown:
+            print(_render_impact_markdown(report))
         else:
             print("\n=======================================================")
             print("  IMPACT — transitive blast radius")
