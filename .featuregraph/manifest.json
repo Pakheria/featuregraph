@@ -1,19 +1,19 @@
 {
   "_meta": {
     "generator": "featuregraph",
-    "version": "0.1.0",
-    "total_features": 65,
-    "tree_hash": "1475594c574ba9edffd37636b97eb3577cda2ffc40d9696eecd01d4256d30e68",
+    "version": "0.1.1",
+    "total_features": 78,
+    "tree_hash": "863a3d478daa414abc06cea510422c50b079b147d690b70a2987de1ea7180c01",
     "status": "partial",
-    "total_files": 41,
-    "indexed_files": 41,
+    "total_files": 51,
+    "indexed_files": 51,
     "unindexed_files": 0,
     "unparsed_syntax_errors": 0,
-    "file_level_files": 23,
+    "file_level_files": 31,
     "cycles": 0,
     "duplicate_ids": 0,
     "unresolved_depends": 0,
-    "total_categories": 16,
+    "total_categories": 18,
     "instruction": "Read this manifest to find the category, then read only .featuregraph/categories/<category>.json for exact lines (#Lstart-Lend)."
   },
   "categories": {
@@ -40,7 +40,14 @@
       "DEP_RESOLVER-02": "Register symbols",
       "DEP_RESOLVER-03": "Resolve dependencies for file"
     },
+    "dot": {
+      "DOT-01": "Graphviz DOT export"
+    },
     "file_index": {
+      "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-CONFTEST-PY": "File examples/fastapi-react-demo/tests/conftest.py",
+      "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-AUTH-PY": "File examples/fastapi-react-demo/tests/test_auth.py",
+      "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-BILLING-PY": "File examples/fastapi-react-demo/tests/test_billing.py",
+      "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-ROUTES-PY": "File examples/fastapi-react-demo/tests/test_routes.py",
       "FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY": "File featuregraph/core/parser_protocol.py",
       "FILE-FEATUREGRAPH-CORE-TAGS-PY": "File featuregraph/core/tags.py",
       "FILE-FEATUREGRAPH-INIT-PY": "File featuregraph/__init__.py",
@@ -49,10 +56,13 @@
       "FILE-TESTS-TEST-CJS-COVERAGE-PY": "File tests/test_cjs_coverage.py",
       "FILE-TESTS-TEST-CLI-JSON-PY": "File tests/test_cli_json.py",
       "FILE-TESTS-TEST-DEPENDENCY-RESOLVER-PY": "File tests/test_dependency_resolver.py",
+      "FILE-TESTS-TEST-DOT-FORMATTER-PY": "File tests/test_dot_formatter.py",
       "FILE-TESTS-TEST-FRESHNESS-MANIFEST-PY": "File tests/test_freshness_manifest.py",
       "FILE-TESTS-TEST-GIT-HOOK-PY": "File tests/test_git_hook.py",
       "FILE-TESTS-TEST-HAIKU-AUDIT-FIXES-PY": "File tests/test_haiku_audit_fixes.py",
       "FILE-TESTS-TEST-IGNORED-FILES-PY": "File tests/test_ignored_files.py",
+      "FILE-TESTS-TEST-IMPACT-MARKDOWN-PY": "File tests/test_impact_markdown.py",
+      "FILE-TESTS-TEST-JSON-SCHEMAS-PY": "File tests/test_json_schemas.py",
       "FILE-TESTS-TEST-LEXMASK-PY": "File tests/test_lexmask.py",
       "FILE-TESTS-TEST-MARKDOWN-FORMATTER-PY": "File tests/test_markdown_formatter.py",
       "FILE-TESTS-TEST-MEGA-PATCH-PHASE2-PY": "File tests/test_mega_patch_phase2.py",
@@ -63,6 +73,7 @@
       "FILE-TESTS-TEST-PYTHON-COVERAGE-PY": "File tests/test_python_coverage.py",
       "FILE-TESTS-TEST-SCANNER-WARNINGS-PY": "File tests/test_scanner_warnings.py",
       "FILE-TESTS-TEST-SKILLS-PY": "File tests/test_skills.py",
+      "FILE-TESTS-TEST-STATS-PY": "File tests/test_stats.py",
       "FILE-TESTS-TEST-SYMBOL-IDS-PY": "File tests/test_symbol_ids.py"
     },
     "git_hook": {
@@ -108,6 +119,12 @@
     },
     "skill": {
       "SKILL-01": "Skill Manager"
+    },
+    "stats": {
+      "STATS-01": "Load index",
+      "STATS-02": "Endpoint helpers",
+      "STATS-03": "Compute statistics",
+      "STATS-04": "Render statistics"
     },
     "test_scanner": {
       "TEST_SCANNER-01": "Test graph dependencies",

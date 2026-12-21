@@ -19,6 +19,7 @@ graph TD
     ANNOTATOR-05["ANNOTATOR-05: Collect suggestions"] --> SCANNER-01
     CLI-01["CLI-01: Main"] --> ANNOTATOR-04
     CLI-01["CLI-01: Main"] --> ANNOTATOR-05
+    CLI-01["CLI-01: Main"] --> DOT-01
     CLI-01["CLI-01: Main"] --> GIT_HOOK-01
     CLI-01["CLI-01: Main"] --> GIT_HOOK-02
     CLI-01["CLI-01: Main"] --> GIT_HOOK-03
@@ -31,6 +32,9 @@ graph TD
     CLI-01["CLI-01: Main"] --> SCANNER-02
     CLI-01["CLI-01: Main"] --> SCANNER-03
     CLI-01["CLI-01: Main"] --> SKILL-01
+    CLI-01["CLI-01: Main"] --> STATS-01
+    CLI-01["CLI-01: Main"] --> STATS-03
+    CLI-01["CLI-01: Main"] --> STATS-04
     DEMO-CHARGE-ROUTE["DEMO-CHARGE-ROUTE: Billing charge endpoint"] --> DEMO-AUTH
     DEMO-CHARGE-ROUTE["DEMO-CHARGE-ROUTE: Billing charge endpoint"] --> DEMO-BILLING
     DEMO-EXPORT-ROUTE["DEMO-EXPORT-ROUTE: Export users endpoint"] --> DEMO-AUTH
@@ -46,10 +50,6 @@ graph TD
     SCANNER-01["SCANNER-01: Workspace scanner"] --> GRAPH-05
     SCANNER-01["SCANNER-01: Workspace scanner"] --> PARSER_GENERIC-01
     SCANNER-03["SCANNER-03: Scan"] --> DEP_RESOLVER-01
-    SCANNER-03["SCANNER-03: Scan"] --> DEP_RESOLVER-02
-    SCANNER-03["SCANNER-03: Scan"] --> DEP_RESOLVER-03
-    SCANNER-03["SCANNER-03: Scan"] --> GRAPH-01
-    SCANNER-03["SCANNER-03: Scan"] --> GRAPH-02
 ```
 
 ---
@@ -62,7 +62,7 @@ graph TD
 | **`ANNOTATOR-03`** | **Suggest typescript** | — | `[ANNOTATOR-01]` | `[ANNOTATOR-05]` | [`featuregraph/core/annotator.py#L213-L256`](featuregraph/core/annotator.py#L213-L256) |
 | **`ANNOTATOR-04`** | **Apply suggestions** | — | `[LEXMASK-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L372-L442`](featuregraph/core/annotator.py#L372-L442) |
 | **`ANNOTATOR-05`** | **Collect suggestions** | — | `[ANNOTATOR-02]` `[ANNOTATOR-03]` `[PARSER_GENERIC-01]` `[SCANNER-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L450-L491`](featuregraph/core/annotator.py#L450-L491) |
-| **`CLI-01`** | **Main** | — | `[ANNOTATOR-04]` `[ANNOTATOR-05]` `[GIT_HOOK-01]` `[GIT_HOOK-02]` `[GIT_HOOK-03]` `[GRAPH-04]` `[JSON_FORMATT-01]` `[JSON_FORMATT-03]` `[MARKDOWN_FOR-01]` `[MARKDOWN_FOR-03]` `[SCANNER-01]` `[SCANNER-02]` `[SCANNER-03]` `[SKILL-01]` | — | [`featuregraph/cli.py#L213-L755`](featuregraph/cli.py#L213-L755) |
+| **`CLI-01`** | **Main** | — | `[ANNOTATOR-04]` `[ANNOTATOR-05]` `[DOT-01]` `[GIT_HOOK-01]` `[GIT_HOOK-02]` `[GIT_HOOK-03]` `[GRAPH-04]` `[JSON_FORMATT-01]` `[JSON_FORMATT-03]` `[MARKDOWN_FOR-01]` `[MARKDOWN_FOR-03]` `[SCANNER-01]` `[SCANNER-02]` `[SCANNER-03]` `[SKILL-01]` `[STATS-01]` `[STATS-03]` `[STATS-04]` | — | [`featuregraph/cli.py#L246-L822`](featuregraph/cli.py#L246-L822) |
 | **`DEMO-AUTH`** | **Admin JWT session gate** | — | — | `[DEMO-CHARGE-ROUTE]` `[DEMO-EXPORT-ROUTE]` | [`examples/fastapi-react-demo/api/auth.py#L5-L8`](examples/fastapi-react-demo/api/auth.py#L5-L8) |
 | **`DEMO-BILLING`** | **Charge tenant account** | — | — | `[DEMO-CHARGE-ROUTE]` | [`examples/fastapi-react-demo/api/billing.py#L5-L8`](examples/fastapi-react-demo/api/billing.py#L5-L8) |
 | **`DEMO-CHARGE-ROUTE`** | **Billing charge endpoint** | — | `[DEMO-AUTH]` `[DEMO-BILLING]` | `[DEMO-UI-BILLING]` | [`examples/fastapi-react-demo/api/routes.py#L30-L31`](examples/fastapi-react-demo/api/routes.py#L30-L31) |
@@ -72,6 +72,11 @@ graph TD
 | **`DEP_RESOLVER-01`** | **Dependency Resolver** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/dependency_resolver.py#L183-L480`](featuregraph/core/dependency_resolver.py#L183-L480) |
 | **`DEP_RESOLVER-02`** | **Register symbols** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/dependency_resolver.py#L196-L216`](featuregraph/core/dependency_resolver.py#L196-L216) |
 | **`DEP_RESOLVER-03`** | **Resolve dependencies for file** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/dependency_resolver.py#L286-L310`](featuregraph/core/dependency_resolver.py#L286-L310) |
+| **`DOT-01`** | **Graphviz DOT export** | — | — | `[CLI-01]` | [`featuregraph/formatters/dot_formatter.py#L12-L23`](featuregraph/formatters/dot_formatter.py#L12-L23) |
+| **`FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-CONFTEST-PY`** | **File examples/fastapi-react-demo/tests/conftest.py** | — | — | — | [`examples/fastapi-react-demo/tests/conftest.py#L1-L6`](examples/fastapi-react-demo/tests/conftest.py#L1-L6) |
+| **`FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-AUTH-PY`** | **File examples/fastapi-react-demo/tests/test_auth.py** | — | — | — | [`examples/fastapi-react-demo/tests/test_auth.py#L1-L13`](examples/fastapi-react-demo/tests/test_auth.py#L1-L13) |
+| **`FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-BILLING-PY`** | **File examples/fastapi-react-demo/tests/test_billing.py** | — | — | — | [`examples/fastapi-react-demo/tests/test_billing.py#L1-L14`](examples/fastapi-react-demo/tests/test_billing.py#L1-L14) |
+| **`FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-ROUTES-PY`** | **File examples/fastapi-react-demo/tests/test_routes.py** | — | — | — | [`examples/fastapi-react-demo/tests/test_routes.py#L1-L21`](examples/fastapi-react-demo/tests/test_routes.py#L1-L21) |
 | **`FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY`** | **File featuregraph/core/parser_protocol.py** | — | — | — | [`featuregraph/core/parser_protocol.py#L1-L18`](featuregraph/core/parser_protocol.py#L1-L18) |
 | **`FILE-FEATUREGRAPH-CORE-TAGS-PY`** | **File featuregraph/core/tags.py** | — | — | — | [`featuregraph/core/tags.py#L1-L51`](featuregraph/core/tags.py#L1-L51) |
 | **`FILE-FEATUREGRAPH-INIT-PY`** | **File featuregraph/__init__.py** | — | — | — | [`featuregraph/__init__.py#L1-L6`](featuregraph/__init__.py#L1-L6) |
@@ -80,10 +85,13 @@ graph TD
 | **`FILE-TESTS-TEST-CJS-COVERAGE-PY`** | **File tests/test_cjs_coverage.py** | — | — | — | [`tests/test_cjs_coverage.py#L1-L141`](tests/test_cjs_coverage.py#L1-L141) |
 | **`FILE-TESTS-TEST-CLI-JSON-PY`** | **File tests/test_cli_json.py** | — | — | — | [`tests/test_cli_json.py#L1-L123`](tests/test_cli_json.py#L1-L123) |
 | **`FILE-TESTS-TEST-DEPENDENCY-RESOLVER-PY`** | **File tests/test_dependency_resolver.py** | — | — | — | [`tests/test_dependency_resolver.py#L1-L166`](tests/test_dependency_resolver.py#L1-L166) |
+| **`FILE-TESTS-TEST-DOT-FORMATTER-PY`** | **File tests/test_dot_formatter.py** | — | — | — | [`tests/test_dot_formatter.py#L1-L66`](tests/test_dot_formatter.py#L1-L66) |
 | **`FILE-TESTS-TEST-FRESHNESS-MANIFEST-PY`** | **File tests/test_freshness_manifest.py** | — | — | — | [`tests/test_freshness_manifest.py#L1-L255`](tests/test_freshness_manifest.py#L1-L255) |
 | **`FILE-TESTS-TEST-GIT-HOOK-PY`** | **File tests/test_git_hook.py** | — | — | — | [`tests/test_git_hook.py#L1-L107`](tests/test_git_hook.py#L1-L107) |
 | **`FILE-TESTS-TEST-HAIKU-AUDIT-FIXES-PY`** | **File tests/test_haiku_audit_fixes.py** | — | — | — | [`tests/test_haiku_audit_fixes.py#L1-L231`](tests/test_haiku_audit_fixes.py#L1-L231) |
 | **`FILE-TESTS-TEST-IGNORED-FILES-PY`** | **File tests/test_ignored_files.py** | — | — | — | [`tests/test_ignored_files.py#L1-L70`](tests/test_ignored_files.py#L1-L70) |
+| **`FILE-TESTS-TEST-IMPACT-MARKDOWN-PY`** | **File tests/test_impact_markdown.py** | — | — | — | [`tests/test_impact_markdown.py#L1-L159`](tests/test_impact_markdown.py#L1-L159) |
+| **`FILE-TESTS-TEST-JSON-SCHEMAS-PY`** | **File tests/test_json_schemas.py** | — | — | — | [`tests/test_json_schemas.py#L1-L122`](tests/test_json_schemas.py#L1-L122) |
 | **`FILE-TESTS-TEST-LEXMASK-PY`** | **File tests/test_lexmask.py** | — | — | — | [`tests/test_lexmask.py#L1-L259`](tests/test_lexmask.py#L1-L259) |
 | **`FILE-TESTS-TEST-MARKDOWN-FORMATTER-PY`** | **File tests/test_markdown_formatter.py** | — | — | — | [`tests/test_markdown_formatter.py#L1-L57`](tests/test_markdown_formatter.py#L1-L57) |
 | **`FILE-TESTS-TEST-MEGA-PATCH-PHASE2-PY`** | **File tests/test_mega_patch_phase2.py** | — | — | — | [`tests/test_mega_patch_phase2.py#L1-L482`](tests/test_mega_patch_phase2.py#L1-L482) |
@@ -94,6 +102,7 @@ graph TD
 | **`FILE-TESTS-TEST-PYTHON-COVERAGE-PY`** | **File tests/test_python_coverage.py** | — | — | — | [`tests/test_python_coverage.py#L1-L210`](tests/test_python_coverage.py#L1-L210) |
 | **`FILE-TESTS-TEST-SCANNER-WARNINGS-PY`** | **File tests/test_scanner_warnings.py** | — | — | — | [`tests/test_scanner_warnings.py#L1-L143`](tests/test_scanner_warnings.py#L1-L143) |
 | **`FILE-TESTS-TEST-SKILLS-PY`** | **File tests/test_skills.py** | — | — | — | [`tests/test_skills.py#L1-L56`](tests/test_skills.py#L1-L56) |
+| **`FILE-TESTS-TEST-STATS-PY`** | **File tests/test_stats.py** | — | — | — | [`tests/test_stats.py#L1-L379`](tests/test_stats.py#L1-L379) |
 | **`FILE-TESTS-TEST-SYMBOL-IDS-PY`** | **File tests/test_symbol_ids.py** | — | — | — | [`tests/test_symbol_ids.py#L1-L103`](tests/test_symbol_ids.py#L1-L103) |
 | **`GIT_HOOK-01`** | **Git hook manager** | — | — | `[CLI-01]` | [`featuregraph/hooks/git_hook.py#L46-L82`](featuregraph/hooks/git_hook.py#L46-L82) |
 | **`GIT_HOOK-02`** | **Install** | — | — | `[CLI-01]` | [`featuregraph/hooks/git_hook.py#L51-L70`](featuregraph/hooks/git_hook.py#L51-L70) |
@@ -103,7 +112,7 @@ graph TD
 | **`GRAPH-03`** | **Get orphans** | — | — | `[TEST_SCANNER-02]` | [`featuregraph/core/graph.py#L89-L95`](featuregraph/core/graph.py#L89-L95) |
 | **`GRAPH-04`** | **To dict** | — | — | `[CLI-01]` `[TEST_SCANNER-01]` | [`featuregraph/core/graph.py#L98-L123`](featuregraph/core/graph.py#L98-L123) |
 | **`GRAPH-05`** | **Find dependency cycles** | — | — | `[SCANNER-01]` `[SCANNER-03]` | [`featuregraph/core/graph.py#L70-L86`](featuregraph/core/graph.py#L70-L86) |
-| **`JSON_FORMATT-01`** | **Jsonformatter** | — | — | `[CLI-01]` | [`featuregraph/formatters/json_formatter.py#L14-L164`](featuregraph/formatters/json_formatter.py#L14-L164) |
+| **`JSON_FORMATT-01`** | **Jsonformatter** | — | — | `[CLI-01]` `[STATS-03]` | [`featuregraph/formatters/json_formatter.py#L14-L164`](featuregraph/formatters/json_formatter.py#L14-L164) |
 | **`JSON_FORMATT-02`** | **Format** | — | — | `[JSON_FORMATT-03]` | [`featuregraph/formatters/json_formatter.py#L76-L87`](featuregraph/formatters/json_formatter.py#L76-L87) |
 | **`JSON_FORMATT-03`** | **Write to file** | — | `[JSON_FORMATT-02]` | `[CLI-01]` | [`featuregraph/formatters/json_formatter.py#L91-L94`](featuregraph/formatters/json_formatter.py#L91-L94) |
 | **`LEXMASK-01`** | **Classify source characters** | — | — | `[ANNOTATOR-04]` `[PARSER_GENERIC-01]` | [`featuregraph/core/lexmask.py#L104-L249`](featuregraph/core/lexmask.py#L104-L249) |
@@ -119,10 +128,14 @@ graph TD
 | **`SCANNER-02`** | **Detect subprojects** | — | — | `[CLI-01]` | [`featuregraph/core/scanner.py#L165-L175`](featuregraph/core/scanner.py#L165-L175) |
 | **`SCANNER-03`** | **Scan** | — | `[DEP_RESOLVER-01]` `[DEP_RESOLVER-02]` `[DEP_RESOLVER-03]` `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-05]` | `[CLI-01]` | [`featuregraph/core/scanner.py#L297-L407`](featuregraph/core/scanner.py#L297-L407) |
 | **`SKILL-01`** | **Skill Manager** | — | — | `[CLI-01]` | [`featuregraph/skills/skill_manager.py#L9-L51`](featuregraph/skills/skill_manager.py#L9-L51) |
+| **`STATS-01`** | **Load index** | — | — | `[CLI-01]` | [`featuregraph/core/stats.py#L33-L53`](featuregraph/core/stats.py#L33-L53) |
+| **`STATS-02`** | **Endpoint helpers** | — | — | `[STATS-03]` | [`featuregraph/core/stats.py#L70-L76`](featuregraph/core/stats.py#L70-L76) |
+| **`STATS-03`** | **Compute statistics** | — | `[JSON_FORMATT-01]` `[STATS-02]` | `[CLI-01]` | [`featuregraph/core/stats.py#L133-L180`](featuregraph/core/stats.py#L133-L180) |
+| **`STATS-04`** | **Render statistics** | — | — | `[CLI-01]` | [`featuregraph/core/stats.py#L184-L215`](featuregraph/core/stats.py#L184-L215) |
 | **`TEST_SCANNER-01`** | **Test graph dependencies** | — | `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-04]` | — | [`tests/test_scanner.py#L10-L18`](tests/test_scanner.py#L10-L18) |
 | **`TEST_SCANNER-02`** | **Test orphan detection** | — | `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-03]` | — | [`tests/test_scanner.py#L21-L24`](tests/test_scanner.py#L21-L24) |
 | **`TEST_SCANNER-03`** | **Test duplicate ID warning** | — | `[GRAPH-01]` `[GRAPH-02]` | — | [`tests/test_scanner.py#L27-L46`](tests/test_scanner.py#L27-L46) |
-**Isolated features** (no dependencies, no dependents — verify intent): `DEMO-HEALTH`, `FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY`, `FILE-FEATUREGRAPH-CORE-TAGS-PY`, `FILE-FEATUREGRAPH-INIT-PY`, `FILE-FEATUREGRAPH-SKILLS-INIT-PY`, `FILE-TESTS-TEST-ANNOTATOR-PY`, `FILE-TESTS-TEST-CJS-COVERAGE-PY`, `FILE-TESTS-TEST-CLI-JSON-PY`, `FILE-TESTS-TEST-DEPENDENCY-RESOLVER-PY`, `FILE-TESTS-TEST-FRESHNESS-MANIFEST-PY` (+18 more)
+**Isolated features** (no dependencies, no dependents — verify intent): `DEMO-HEALTH`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-CONFTEST-PY`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-AUTH-PY`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-BILLING-PY`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-ROUTES-PY`, `FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY`, `FILE-FEATUREGRAPH-CORE-TAGS-PY`, `FILE-FEATUREGRAPH-INIT-PY`, `FILE-FEATUREGRAPH-SKILLS-INIT-PY`, `FILE-TESTS-TEST-ANNOTATOR-PY` (+26 more)
 
 ---
 

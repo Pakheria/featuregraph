@@ -1,15 +1,15 @@
 {
   "_meta": {
     "generator": "featuregraph",
-    "version": "0.1.0",
-    "total_features": 65,
-    "tree_hash": "1475594c574ba9edffd37636b97eb3577cda2ffc40d9696eecd01d4256d30e68",
+    "version": "0.1.1",
+    "total_features": 78,
+    "tree_hash": "863a3d478daa414abc06cea510422c50b079b147d690b70a2987de1ea7180c01",
     "status": "partial",
-    "total_files": 41,
-    "indexed_files": 41,
+    "total_files": 51,
+    "indexed_files": 51,
     "unindexed_files": 0,
     "unparsed_syntax_errors": 0,
-    "file_level_files": 23,
+    "file_level_files": 31,
     "cycles": 0,
     "duplicate_ids": 0,
     "unresolved_depends": 0,
@@ -134,6 +134,70 @@
         }
       ]
     },
+    "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-CONFTEST-PY": {
+      "name": "File examples/fastapi-react-demo/tests/conftest.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/tests/conftest.py",
+          "lines": [
+            1,
+            6
+          ],
+          "symbol": "conftest.py",
+          "symbol_id": "conftest_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-AUTH-PY": {
+      "name": "File examples/fastapi-react-demo/tests/test_auth.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/tests/test_auth.py",
+          "lines": [
+            1,
+            13
+          ],
+          "symbol": "test_auth.py",
+          "symbol_id": "test_auth_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-BILLING-PY": {
+      "name": "File examples/fastapi-react-demo/tests/test_billing.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/tests/test_billing.py",
+          "lines": [
+            1,
+            14
+          ],
+          "symbol": "test_billing.py",
+          "symbol_id": "test_billing_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-ROUTES-PY": {
+      "name": "File examples/fastapi-react-demo/tests/test_routes.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/tests/test_routes.py",
+          "lines": [
+            1,
+            21
+          ],
+          "symbol": "test_routes.py",
+          "symbol_id": "test_routes_py",
+          "type": "file"
+        }
+      ]
+    },
     "DEMO-UI-BILLING": {
       "name": "Billing charge button",
       "depends_on": [
@@ -173,6 +237,7 @@
       "depends_on": [
         "ANNOTATOR-04",
         "ANNOTATOR-05",
+        "DOT-01",
         "GIT_HOOK-01",
         "GIT_HOOK-02",
         "GIT_HOOK-03",
@@ -184,14 +249,17 @@
         "SCANNER-01",
         "SCANNER-02",
         "SCANNER-03",
-        "SKILL-01"
+        "SKILL-01",
+        "STATS-01",
+        "STATS-03",
+        "STATS-04"
       ],
       "locations": [
         {
           "file": "featuregraph/cli.py",
           "lines": [
-            213,
-            755
+            246,
+            822
           ],
           "symbol": "main",
           "symbol_id": "main",
@@ -651,6 +719,82 @@
         }
       ]
     },
+    "STATS-01": {
+      "name": "Load index",
+      "called_by": [
+        "CLI-01"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/stats.py",
+          "lines": [
+            33,
+            53
+          ],
+          "symbol": "load_index",
+          "symbol_id": "load_index",
+          "type": "function"
+        }
+      ]
+    },
+    "STATS-02": {
+      "name": "Endpoint helpers",
+      "called_by": [
+        "STATS-03"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/stats.py",
+          "lines": [
+            70,
+            76
+          ],
+          "symbol": "is_endpoint",
+          "symbol_id": "is_endpoint",
+          "type": "function"
+        }
+      ]
+    },
+    "STATS-03": {
+      "name": "Compute statistics",
+      "depends_on": [
+        "JSON_FORMATT-01",
+        "STATS-02"
+      ],
+      "called_by": [
+        "CLI-01"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/stats.py",
+          "lines": [
+            133,
+            180
+          ],
+          "symbol": "compute_stats",
+          "symbol_id": "compute_stats",
+          "type": "function"
+        }
+      ]
+    },
+    "STATS-04": {
+      "name": "Render statistics",
+      "called_by": [
+        "CLI-01"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/stats.py",
+          "lines": [
+            184,
+            215
+          ],
+          "symbol": "render_text",
+          "symbol_id": "render_text",
+          "type": "function"
+        }
+      ]
+    },
     "FILE-FEATUREGRAPH-CORE-TAGS-PY": {
       "name": "File featuregraph/core/tags.py",
       "category": "file_index",
@@ -667,10 +811,29 @@
         }
       ]
     },
+    "DOT-01": {
+      "name": "Graphviz DOT export",
+      "called_by": [
+        "CLI-01"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/formatters/dot_formatter.py",
+          "lines": [
+            12,
+            23
+          ],
+          "symbol": "format_dot",
+          "symbol_id": "format_dot",
+          "type": "function"
+        }
+      ]
+    },
     "JSON_FORMATT-01": {
       "name": "Jsonformatter",
       "called_by": [
-        "CLI-01"
+        "CLI-01",
+        "STATS-03"
       ],
       "locations": [
         {
@@ -933,6 +1096,22 @@
         }
       ]
     },
+    "FILE-TESTS-TEST-DOT-FORMATTER-PY": {
+      "name": "File tests/test_dot_formatter.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_dot_formatter.py",
+          "lines": [
+            1,
+            66
+          ],
+          "symbol": "test_dot_formatter.py",
+          "symbol_id": "test_dot_formatter_py",
+          "type": "file"
+        }
+      ]
+    },
     "FILE-TESTS-TEST-FRESHNESS-MANIFEST-PY": {
       "name": "File tests/test_freshness_manifest.py",
       "category": "file_index",
@@ -993,6 +1172,38 @@
           ],
           "symbol": "test_ignored_files.py",
           "symbol_id": "test_ignored_files_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-IMPACT-MARKDOWN-PY": {
+      "name": "File tests/test_impact_markdown.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_impact_markdown.py",
+          "lines": [
+            1,
+            159
+          ],
+          "symbol": "test_impact_markdown.py",
+          "symbol_id": "test_impact_markdown_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-JSON-SCHEMAS-PY": {
+      "name": "File tests/test_json_schemas.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_json_schemas.py",
+          "lines": [
+            1,
+            122
+          ],
+          "symbol": "test_json_schemas.py",
+          "symbol_id": "test_json_schemas_py",
           "type": "file"
         }
       ]
@@ -1212,6 +1423,22 @@
           ],
           "symbol": "test_skills.py",
           "symbol_id": "test_skills_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-STATS-PY": {
+      "name": "File tests/test_stats.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_stats.py",
+          "lines": [
+            1,
+            379
+          ],
+          "symbol": "test_stats.py",
+          "symbol_id": "test_stats_py",
           "type": "file"
         }
       ]

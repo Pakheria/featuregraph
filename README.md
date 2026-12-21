@@ -310,6 +310,12 @@ featuregraph annotate --dir ./src --limit 50 --yes
 featuregraph scan
 featuregraph scan --dir ./my-project --json index.json --md GRAPH.md --quiet
 
+# Optional Graphviz export alongside the usual Markdown and JSON files.
+# Paths are relative to --dir. Edges point from a feature to its dependencies.
+featuregraph scan --dir ./my-project --dot dependencies.dot
+# Render with Graphviz if installed. Export itself uses only Python.
+dot -Tsvg ./my-project/dependencies.dot -o dependencies.svg
+
 # Query exact lines and dependencies for a feature or symbol ID
 featuregraph query AUTH-01
 featuregraph query AUTH-01 --json

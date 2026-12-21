@@ -1,0 +1,20 @@
+{
+  "DOT-01": {
+    "name": "Graphviz DOT export",
+    "called_by": [
+      "CLI-01"
+    ],
+    "locations": [
+      {
+        "file": "featuregraph/formatters/dot_formatter.py",
+        "lines": [
+          12,
+          23
+        ],
+        "symbol": "format_dot",
+        "symbol_id": "format_dot",
+        "type": "function"
+      }
+    ]
+  }
+}
