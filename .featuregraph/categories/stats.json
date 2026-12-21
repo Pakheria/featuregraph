@@ -1,0 +1,78 @@
+{
+  "STATS-01": {
+    "name": "Load index",
+    "called_by": [
+      "CLI-01"
+    ],
+    "locations": [
+      {
+        "file": "featuregraph/core/stats.py",
+        "lines": [
+          33,
+          53
+        ],
+        "symbol": "load_index",
+        "symbol_id": "load_index",
+        "type": "function"
+      }
+    ]
+  },
+  "STATS-02": {
+    "name": "Endpoint helpers",
+    "called_by": [
+      "STATS-03"
+    ],
+    "locations": [
+      {
+        "file": "featuregraph/core/stats.py",
+        "lines": [
+          70,
+          76
+        ],
+        "symbol": "is_endpoint",
+        "symbol_id": "is_endpoint",
+        "type": "function"
+      }
+    ]
+  },
+  "STATS-03": {
+    "name": "Compute statistics",
+    "depends_on": [
+      "JSON_FORMATT-01",
+      "STATS-02"
+    ],
+    "called_by": [
+      "CLI-01"
+    ],
+    "locations": [
+      {
+        "file": "featuregraph/core/stats.py",
+        "lines": [
+          133,
+          180
+        ],
+        "symbol": "compute_stats",
+        "symbol_id": "compute_stats",
+        "type": "function"
+      }
+    ]
+  },
+  "STATS-04": {
+    "name": "Render statistics",
+    "called_by": [
+      "CLI-01"
+    ],
+    "locations": [
+      {
+        "file": "featuregraph/core/stats.py",
+        "lines": [
+          184,
+          215
+        ],
+        "symbol": "render_text",
+        "symbol_id": "render_text",
+        "type": "function"
+      }
+    ]
+  }
+}

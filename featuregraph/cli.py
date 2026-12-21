@@ -29,6 +29,7 @@ from featuregraph.core.stats import (
     load_index,
     render_text,
 )
+from featuregraph.formatters.dot_formatter import format_dot
 from featuregraph.formatters.json_formatter import JSONFormatter
 from featuregraph.formatters.markdown_formatter import MarkdownFormatter
 from featuregraph.hooks.git_hook import GitHookManager
@@ -255,6 +256,7 @@ def main():
     scan_parser.add_argument("--dir", default=".", help="Root directory to scan (default: .)")
     scan_parser.add_argument("--json", default=None, help="Write an extra copy of the JSON index to this path")
     scan_parser.add_argument("--md", default=None, help="Output Markdown path (default: .featuregraph/graph.md)")
+    scan_parser.add_argument("--dot", metavar="PATH", help="Also write the dependency graph as Graphviz DOT")
     scan_parser.add_argument("--quiet", action="store_true", help="Suppress console output")
 
     # Command: init
@@ -377,6 +379,12 @@ def main():
 
         md_out = root / args.md if getattr(args, "md", None) else fg_dir / "graph.md"
         MarkdownFormatter.write_to_file(graph_dict, md_out, root)
+        if args.dot:
+            dot_out = root / args.dot
+            try:
+                dot_out.write_text(format_dot(graph_dict), encoding="utf-8")
+            except OSError as exc:
+                parser.error(f"cannot write DOT file {dot_out}: {exc}")
 
         if not quiet:
             categories = JSONFormatter.split_by_category(graph_dict)
@@ -387,6 +395,8 @@ def main():
             print("✓ Created 2-Tier Manifest: .featuregraph/manifest.json")
             print(f"✓ Created Category Chunks: .featuregraph/categories/ ({len(categories)} files)")
             print(f"✓ Created markdown graph:  {md_out.relative_to(root) if md_out.is_relative_to(root) else md_out}")
+            if args.dot:
+                print(f"✓ Created DOT graph: {args.dot}")
 
     elif args.command == "init":
         root = Path(".").resolve()
