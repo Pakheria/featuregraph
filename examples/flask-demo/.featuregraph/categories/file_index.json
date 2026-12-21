@@ -1,0 +1,18 @@
+{
+  "FILE-TEST-READING-LIST-PY": {
+    "name": "File test_reading_list.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "test_reading_list.py",
+        "lines": [
+          1,
+          29
+        ],
+        "symbol": "test_reading_list.py",
+        "symbol_id": "test_reading_list_py",
+        "type": "file"
+      }
+    ]
+  }
+}

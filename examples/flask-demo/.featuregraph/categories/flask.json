@@ -1,0 +1,75 @@
+{
+  "FLASK-DEMO-STORE": {
+    "name": "Save a reading-list title in SQLite",
+    "called_by": [
+      "FLASK-DEMO-ADD"
+    ],
+    "invariants": [
+      "The stored title is nonempty and keeps the user's spelling."
+    ],
+    "tests": [
+      "test_reading_list.py::test_create_and_list_books"
+    ],
+    "locations": [
+      {
+        "file": "reading_list.py",
+        "lines": [
+          13,
+          18
+        ],
+        "symbol": "save_book",
+        "symbol_id": "save_book",
+        "type": "function"
+      }
+    ]
+  },
+  "FLASK-DEMO-ADD": {
+    "name": "Add a book to the example reading list",
+    "depends_on": [
+      "FLASK-DEMO-STORE"
+    ],
+    "boundaries": [
+      "public"
+    ],
+    "invariants": [
+      "Reject a missing or blank title without writing a book."
+    ],
+    "tests": [
+      "test_reading_list.py::test_create_and_list_books",
+      "test_reading_list.py::test_reject_invalid_title"
+    ],
+    "locations": [
+      {
+        "file": "reading_list.py",
+        "lines": [
+          27,
+          32
+        ],
+        "symbol": "add_book",
+        "symbol_id": "add_book",
+        "type": "endpoint"
+      }
+    ]
+  },
+  "FLASK-DEMO-LIST": {
+    "name": "List books in insertion order",
+    "boundaries": [
+      "public"
+    ],
+    "tests": [
+      "test_reading_list.py::test_create_and_list_books"
+    ],
+    "locations": [
+      {
+        "file": "reading_list.py",
+        "lines": [
+          39,
+          42
+        ],
+        "symbol": "list_books",
+        "symbol_id": "list_books",
+        "type": "endpoint"
+      }
+    ]
+  }
+}

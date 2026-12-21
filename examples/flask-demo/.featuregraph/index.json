@@ -1,0 +1,109 @@
+{
+  "_meta": {
+    "generator": "featuregraph",
+    "version": "0.1.1",
+    "total_features": 4,
+    "tree_hash": "99a545a540f470a4f1e58ffa77861538d3cbd8b7146aee9ef02fdd2bdcf1658a",
+    "status": "partial",
+    "total_files": 2,
+    "indexed_files": 2,
+    "unindexed_files": 0,
+    "unparsed_syntax_errors": 0,
+    "file_level_files": 1,
+    "cycles": 0,
+    "duplicate_ids": 0,
+    "unresolved_depends": 0,
+    "instruction": "Inspect [locations] for exact #Lstart-Lend before reading source code. Check [depends_on] to preserve cross-cutting invariants."
+  },
+  "features": {
+    "FLASK-DEMO-STORE": {
+      "name": "Save a reading-list title in SQLite",
+      "called_by": [
+        "FLASK-DEMO-ADD"
+      ],
+      "invariants": [
+        "The stored title is nonempty and keeps the user's spelling."
+      ],
+      "tests": [
+        "test_reading_list.py::test_create_and_list_books"
+      ],
+      "locations": [
+        {
+          "file": "reading_list.py",
+          "lines": [
+            13,
+            18
+          ],
+          "symbol": "save_book",
+          "symbol_id": "save_book",
+          "type": "function"
+        }
+      ]
+    },
+    "FLASK-DEMO-ADD": {
+      "name": "Add a book to the example reading list",
+      "depends_on": [
+        "FLASK-DEMO-STORE"
+      ],
+      "boundaries": [
+        "public"
+      ],
+      "invariants": [
+        "Reject a missing or blank title without writing a book."
+      ],
+      "tests": [
+        "test_reading_list.py::test_create_and_list_books",
+        "test_reading_list.py::test_reject_invalid_title"
+      ],
+      "locations": [
+        {
+          "file": "reading_list.py",
+          "lines": [
+            27,
+            32
+          ],
+          "symbol": "add_book",
+          "symbol_id": "add_book",
+          "type": "endpoint"
+        }
+      ]
+    },
+    "FLASK-DEMO-LIST": {
+      "name": "List books in insertion order",
+      "boundaries": [
+        "public"
+      ],
+      "tests": [
+        "test_reading_list.py::test_create_and_list_books"
+      ],
+      "locations": [
+        {
+          "file": "reading_list.py",
+          "lines": [
+            39,
+            42
+          ],
+          "symbol": "list_books",
+          "symbol_id": "list_books",
+          "type": "endpoint"
+        }
+      ]
+    },
+    "FILE-TEST-READING-LIST-PY": {
+      "name": "File test_reading_list.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "test_reading_list.py",
+          "lines": [
+            1,
+            29
+          ],
+          "symbol": "test_reading_list.py",
+          "symbol_id": "test_reading_list_py",
+          "type": "file"
+        }
+      ]
+    }
+  }
+}

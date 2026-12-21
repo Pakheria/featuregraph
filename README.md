@@ -375,6 +375,8 @@ repos:
 
 Want to try `impact` and `check --strict` in 10 seconds? See [`examples/fastapi-react-demo/`](https://github.com/Pakheria/featuregraph/tree/main/examples/fastapi-react-demo).
 
+For a Python-only example with a local database, see the [Flask + SQLite reading list](examples/flask-demo/).
+
 ---
 
 ## 🤝 Contributing & Security

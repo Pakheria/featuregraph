@@ -26,6 +26,8 @@ venv/
 .featuregraph/
 !examples/fastapi-react-demo/.featuregraph/
 !examples/fastapi-react-demo/.featuregraph/**
+!examples/flask-demo/.featuregraph/
+!examples/flask-demo/.featuregraph/**
 FEATURE_INDEX.json
 SYSTEM_FEATURE_GRAPH.md
 AGENTS.md

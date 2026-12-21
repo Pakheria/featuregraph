@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "generator": "featuregraph",
+    "version": "0.1.1",
+    "total_features": 4,
+    "tree_hash": "99a545a540f470a4f1e58ffa77861538d3cbd8b7146aee9ef02fdd2bdcf1658a",
+    "status": "partial",
+    "total_files": 2,
+    "indexed_files": 2,
+    "unindexed_files": 0,
+    "unparsed_syntax_errors": 0,
+    "file_level_files": 1,
+    "cycles": 0,
+    "duplicate_ids": 0,
+    "unresolved_depends": 0,
+    "total_categories": 2,
+    "instruction": "Read this manifest to find the category, then read only .featuregraph/categories/<category>.json for exact lines (#Lstart-Lend)."
+  },
+  "categories": {
+    "file_index": {
+      "FILE-TEST-READING-LIST-PY": "File test_reading_list.py"
+    },
+    "flask": {
+      "FLASK-DEMO-ADD": "Add a book to the example reading list",
+      "FLASK-DEMO-LIST": "List books in insertion order",
+      "FLASK-DEMO-STORE": "Save a reading-list title in SQLite"
+    }
+  }
+}
