@@ -1,5 +1,7 @@
 import argparse
+import codecs
 import json
+import os
 import re
 import subprocess
 import sys
@@ -116,12 +118,14 @@ def _git_changed_lines(root: Path, staged: bool) -> list[tuple[str, int, int]]:
     changed: list[tuple[str, int, int]] = []
     current = None
     for line in proc.stdout.splitlines():
-        if line.startswith("+++ b/"):
-            current = line[len("+++ b/"):]
-            if prefix and current.startswith(prefix):
+        if line.startswith("+++ "):
+            path = line[4:].removesuffix("\t")
+            if path.startswith('"b/') and path.endswith('"'):
+                # Git quotes paths using C escapes, including octal bytes for non-ASCII names.
+                path = os.fsdecode(codecs.escape_decode(os.fsencode(path[1:-1]))[0])
+            current = path[2:] if path.startswith("b/") else None
+            if current and prefix and current.startswith(prefix):
                 current = current[len(prefix):]
-        elif line.startswith("+++ "):
-            current = None
         else:
             match = _HUNK_RE.match(line)
             if match and current:

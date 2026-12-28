@@ -328,6 +328,25 @@ class TestImpact(unittest.TestCase):
             self.assertEqual(report["touched"], ["CORE-01"])
             self.assertIn("ROUTE-LIST_ITEMS", report["downstream"])
 
+    def test_impact_maps_git_quoted_unicode_paths(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            name = "示例.py"
+            _write(root, {name: IMPACT_FILES["core.py"]})
+            _git_commit(root)
+            _git(root, "config", "core.quotePath", "true")
+            _run(["scan", "--dir", str(root), "--quiet"])
+
+            src = root / name
+            src.write_text(src.read_text().replace("return 1", "return 42"))
+            for mode in ("--diff", "--staged"):
+                with self.subTest(mode=mode):
+                    if mode == "--staged":
+                        _git(root, "add", name)
+                    code, out, err = _run(["impact", mode, "--dir", str(root), "--json"])
+                    self.assertEqual(code, 0, err)
+                    self.assertEqual(json.loads(out)["touched"], ["CORE-01"])
+
     def test_staged_reads_the_index_not_the_working_tree(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
