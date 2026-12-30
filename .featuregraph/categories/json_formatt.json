@@ -2,7 +2,8 @@
   "JSON_FORMATT-01": {
     "name": "Jsonformatter",
     "called_by": [
-      "CLI-01"
+      "CLI-01",
+      "STATS-03"
     ],
     "locations": [
       {

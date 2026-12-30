@@ -73,6 +73,58 @@ class TestCliJson(unittest.TestCase):
             self.assertTrue(any(r["id"] == "AUTH-01" for r in results))
 
 
+class TestCategoryFilters(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for category in ("auth", "billing"):
+            (self.root / f"{category}.py").write_text(
+                f"# @feature [{category.upper()}-01] Token handler\ndef validate(): pass\n"
+            )
+        fg_dir = self.root / ".featuregraph"
+        JSONFormatter.write_all(WorkspaceScanner(self.root).scan().to_dict(), fg_dir, self.root)
+        self.directory = ["--dir", str(self.root)]
+
+    def test_search_keyword_and_exclusion(self):
+        code, out, err = _run(["search", "token", "--exclude-category", "BILLING", *self.directory])
+        self.assertEqual(code, 0, err)
+        self.assertIn("[AUTH-01]", out)
+        self.assertNotIn("[BILLING-01]", out)
+
+        code, out, err = _run(["search", "token", "--category", "BiLLing", "--json", *self.directory])
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["id"] for r in json.loads(out)], ["BILLING-01"])
+
+    def test_filters_narrow_ambiguous_symbols_before_lookup(self):
+        for command in ("search", "query"):
+            with self.subTest(command=command):
+                code, out, err = _run([command, "validate", "--category", "AuTh", *self.directory])
+                self.assertEqual(code, 0, err)
+                self.assertIn("[AUTH-01]", out)
+                self.assertNotIn("[BILLING-01]", out)
+
+    def test_excluded_exact_id_and_empty_results(self):
+        args = ["AUTH-01", "--exclude-category", "auth", *self.directory]
+        code, out, err = _run(["query", *args, "--json"])
+        self.assertEqual(code, 1, err)
+        self.assertIn("not found", json.loads(out)["error"])
+        code, out, err = _run(["search", *args, "--json"])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(out), [])
+        code, out, err = _run(["search", "token", "--category", "missing", *self.directory])
+        self.assertEqual(code, 0, err)
+        self.assertIn("No match", out)
+        self.assertIn("categor", out)
+
+    def test_search_without_category_files_uses_the_same_categories(self):
+        (self.root / ".featuregraph/categories").rename(self.root / "saved")
+        args = ["--category", "auth", "--category", "billing", "--exclude-category", "AUTH"]
+        code, out, err = _run(["search", "token", *args, "--json", *self.directory])
+        self.assertEqual(code, 0, err)
+        self.assertEqual([(r["id"], r["category"]) for r in json.loads(out)], [("BILLING-01", "billing")])
+
+
 class TestCorruptIndexAndAnnotate(unittest.TestCase):
     def test_query_corrupt_index_exits_with_error(self):
         with tempfile.TemporaryDirectory() as tmpdir:
