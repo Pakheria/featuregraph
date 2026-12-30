@@ -99,11 +99,13 @@ def _lookup_feature(features: dict, query: str, as_json: bool):
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
-def _git_changed_lines(root: Path, staged: bool) -> list[tuple[str, int, int]]:
-    """(file relative to root, start, end) for every changed hunk in the working tree."""
+def _git_changed_lines(root: Path, staged: bool, base: str | None = None) -> list[tuple[str, int, int]]:
+    """(file relative to root, start, end) for every changed hunk in the selected Git diff."""
     cmd = ["git", "-C", str(root), "diff", "--unified=0", "--no-color"]
     if staged:
         cmd.append("--cached")
+    elif base:
+        cmd.append(f"{base}...HEAD")
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr.strip() or "git diff failed")
@@ -283,6 +285,7 @@ def main():
     impact_parser.add_argument("--dir", default=".", help="Project root containing .featuregraph/ (default: .)")
     impact_parser.add_argument("--diff", action="store_true", help="Use changed lines from `git diff` as the target")
     impact_parser.add_argument("--staged", action="store_true", help="Use changed lines from `git diff --cached`")
+    impact_parser.add_argument("--base", help="Compare the merge base of this Git ref with HEAD (requires --diff)")
     impact_parser.add_argument("--json", action="store_true", help="Machine-readable JSON output (for agents/CI)")
     impact_parser.add_argument("--markdown", action="store_true", help="Markdown summary for PR comments")
 
@@ -580,6 +583,8 @@ def main():
             print(f"No match for '{query_text}'. Try 'featuregraph scan' or inspect .featuregraph/graph.md.")
 
     elif args.command == "impact":
+        if args.base is not None and (not args.base or args.base.startswith("-") or not args.diff or args.staged):
+            _fail("Error: --base requires --diff, a valid ref, and no --staged.", args.json, stderr=True)
         if args.json and args.markdown:
             _fail("Error: --json and --markdown cannot be combined. Choose one output format.", stderr=True)
         root = Path(args.dir).resolve()
@@ -611,7 +616,7 @@ def main():
             seeds.add(feat_id)
         if args.diff or args.staged:
             try:
-                changed = _git_changed_lines(root, args.staged)
+                changed = _git_changed_lines(root, args.staged, args.base)
             except (OSError, RuntimeError) as exc:
                 _fail(f"Error: cannot read git diff in {root}: {exc}", args.json, stderr=True)
             seeds |= _features_touching(features, changed)
