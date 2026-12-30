@@ -235,6 +235,18 @@ featuregraph query web.app.docs.layout   # qualified symbol ID
 featuregraph query layout                # ambiguous -> exit 1 + candidate IDs
 ```
 
+Narrow a search or resolve an ambiguous symbol by category before lookup:
+
+```bash
+featuregraph search "token" --category auth
+featuregraph search "token" --exclude-category billing --json
+featuregraph query validate --category auth
+```
+
+Use category names from `.featuregraph/manifest.json`. Matching ignores case.
+Repeat `--category` to include several categories. Each `--exclude-category`
+removes a category even if it was included. An empty JSON search returns `[]`.
+
 ---
 
 ## 🚀 Installation & Quickstart
