@@ -255,6 +255,22 @@
       }
     ]
   },
+  "FILE-TESTS-TEST-IMPACT-BASE-PY": {
+    "name": "File tests/test_impact_base.py",
+    "category": "file_index",
+    "locations": [
+      {
+        "file": "tests/test_impact_base.py",
+        "lines": [
+          1,
+          71
+        ],
+        "symbol": "test_impact_base.py",
+        "symbol_id": "test_impact_base_py",
+        "type": "file"
+      }
+    ]
+  },
   "FILE-TESTS-TEST-IMPACT-MARKDOWN-PY": {
     "name": "File tests/test_impact_markdown.py",
     "category": "file_index",

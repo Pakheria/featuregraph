@@ -62,7 +62,7 @@ graph TD
 | **`ANNOTATOR-03`** | **Suggest typescript** | — | `[ANNOTATOR-01]` | `[ANNOTATOR-05]` | [`featuregraph/core/annotator.py#L213-L256`](featuregraph/core/annotator.py#L213-L256) |
 | **`ANNOTATOR-04`** | **Apply suggestions** | — | `[LEXMASK-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L372-L442`](featuregraph/core/annotator.py#L372-L442) |
 | **`ANNOTATOR-05`** | **Collect suggestions** | — | `[ANNOTATOR-02]` `[ANNOTATOR-03]` `[PARSER_GENERIC-01]` `[SCANNER-01]` | `[CLI-01]` | [`featuregraph/core/annotator.py#L450-L491`](featuregraph/core/annotator.py#L450-L491) |
-| **`CLI-01`** | **Main** | — | `[ANNOTATOR-04]` `[ANNOTATOR-05]` `[GIT_HOOK-01]` `[GIT_HOOK-02]` `[GIT_HOOK-03]` `[GRAPH-04]` `[JSON_FORMATT-01]` `[JSON_FORMATT-03]` `[MARKDOWN_FOR-01]` `[MARKDOWN_FOR-03]` `[SCANNER-01]` `[SCANNER-02]` `[SCANNER-03]` `[SKILL-01]` `[STATS-01]` `[STATS-03]` `[STATS-04]` | — | [`featuregraph/cli.py#L261-L847`](featuregraph/cli.py#L261-L847) |
+| **`CLI-01`** | **Main** | — | `[ANNOTATOR-04]` `[ANNOTATOR-05]` `[GIT_HOOK-01]` `[GIT_HOOK-02]` `[GIT_HOOK-03]` `[GRAPH-04]` `[JSON_FORMATT-01]` `[JSON_FORMATT-03]` `[MARKDOWN_FOR-01]` `[MARKDOWN_FOR-03]` `[SCANNER-01]` `[SCANNER-02]` `[SCANNER-03]` `[SKILL-01]` `[STATS-01]` `[STATS-03]` `[STATS-04]` | — | [`featuregraph/cli.py#L269-L858`](featuregraph/cli.py#L269-L858) |
 | **`DEMO-AUTH`** | **Admin JWT session gate** | — | — | `[DEMO-CHARGE-ROUTE]` `[DEMO-EXPORT-ROUTE]` | [`examples/fastapi-react-demo/api/auth.py#L5-L8`](examples/fastapi-react-demo/api/auth.py#L5-L8) |
 | **`DEMO-BILLING`** | **Charge tenant account** | — | — | `[DEMO-CHARGE-ROUTE]` | [`examples/fastapi-react-demo/api/billing.py#L5-L8`](examples/fastapi-react-demo/api/billing.py#L5-L8) |
 | **`DEMO-CHARGE-ROUTE`** | **Billing charge endpoint** | — | `[DEMO-AUTH]` `[DEMO-BILLING]` | `[DEMO-UI-BILLING]` | [`examples/fastapi-react-demo/api/routes.py#L30-L31`](examples/fastapi-react-demo/api/routes.py#L30-L31) |
@@ -88,6 +88,7 @@ graph TD
 | **`FILE-TESTS-TEST-GIT-HOOK-PY`** | **File tests/test_git_hook.py** | — | — | — | [`tests/test_git_hook.py#L1-L107`](tests/test_git_hook.py#L1-L107) |
 | **`FILE-TESTS-TEST-HAIKU-AUDIT-FIXES-PY`** | **File tests/test_haiku_audit_fixes.py** | — | — | — | [`tests/test_haiku_audit_fixes.py#L1-L231`](tests/test_haiku_audit_fixes.py#L1-L231) |
 | **`FILE-TESTS-TEST-IGNORED-FILES-PY`** | **File tests/test_ignored_files.py** | — | — | — | [`tests/test_ignored_files.py#L1-L70`](tests/test_ignored_files.py#L1-L70) |
+| **`FILE-TESTS-TEST-IMPACT-BASE-PY`** | **File tests/test_impact_base.py** | — | — | — | [`tests/test_impact_base.py#L1-L71`](tests/test_impact_base.py#L1-L71) |
 | **`FILE-TESTS-TEST-IMPACT-MARKDOWN-PY`** | **File tests/test_impact_markdown.py** | — | — | — | [`tests/test_impact_markdown.py#L1-L159`](tests/test_impact_markdown.py#L1-L159) |
 | **`FILE-TESTS-TEST-JSON-SCHEMAS-PY`** | **File tests/test_json_schemas.py** | — | — | — | [`tests/test_json_schemas.py#L1-L122`](tests/test_json_schemas.py#L1-L122) |
 | **`FILE-TESTS-TEST-LEXMASK-PY`** | **File tests/test_lexmask.py** | — | — | — | [`tests/test_lexmask.py#L1-L259`](tests/test_lexmask.py#L1-L259) |
@@ -133,7 +134,7 @@ graph TD
 | **`TEST_SCANNER-01`** | **Test graph dependencies** | — | `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-04]` | — | [`tests/test_scanner.py#L10-L18`](tests/test_scanner.py#L10-L18) |
 | **`TEST_SCANNER-02`** | **Test orphan detection** | — | `[GRAPH-01]` `[GRAPH-02]` `[GRAPH-03]` | — | [`tests/test_scanner.py#L21-L24`](tests/test_scanner.py#L21-L24) |
 | **`TEST_SCANNER-03`** | **Test duplicate ID warning** | — | `[GRAPH-01]` `[GRAPH-02]` | — | [`tests/test_scanner.py#L27-L46`](tests/test_scanner.py#L27-L46) |
-**Isolated features** (no dependencies, no dependents — verify intent): `DEMO-HEALTH`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-CONFTEST-PY`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-AUTH-PY`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-BILLING-PY`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-ROUTES-PY`, `FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY`, `FILE-FEATUREGRAPH-CORE-TAGS-PY`, `FILE-FEATUREGRAPH-INIT-PY`, `FILE-FEATUREGRAPH-SKILLS-INIT-PY`, `FILE-TESTS-TEST-ANNOTATOR-PY` (+25 more)
+**Isolated features** (no dependencies, no dependents — verify intent): `DEMO-HEALTH`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-CONFTEST-PY`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-AUTH-PY`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-BILLING-PY`, `FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-ROUTES-PY`, `FILE-FEATUREGRAPH-CORE-PARSER-PROTOCOL-PY`, `FILE-FEATUREGRAPH-CORE-TAGS-PY`, `FILE-FEATUREGRAPH-INIT-PY`, `FILE-FEATUREGRAPH-SKILLS-INIT-PY`, `FILE-TESTS-TEST-ANNOTATOR-PY` (+26 more)
 
 ---
 

@@ -197,6 +197,8 @@ featuregraph check --strict
 
 Prints `touched` features, transitive `downstream` callers, `affected_endpoints`, `boundaries` crossed, `invariants` to preserve, and `tests` to run. Add `--json` for agents, or `--staged` to inspect staged changes instead of the working tree. Add `--markdown` for a compact table to post as a PR comment (it can't be combined with `--json`).
 
+For a branch or PR, use `featuregraph impact --diff --base origin/main`. This compares the merge base of `origin/main` and `HEAD` with `HEAD`, ignoring uncommitted changes. The index should reflect `HEAD`; `--base` requires `--diff` and cannot be combined with `--staged`.
+
 **Before declaring a task complete:**
 
 ```bash
