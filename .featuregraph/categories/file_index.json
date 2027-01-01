@@ -263,7 +263,7 @@
         "file": "tests/test_impact_base.py",
         "lines": [
           1,
-          65
+          71
         ],
         "symbol": "test_impact_base.py",
         "symbol_id": "test_impact_base_py",

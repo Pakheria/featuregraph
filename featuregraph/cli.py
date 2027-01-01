@@ -143,6 +143,12 @@ def _git_changed_lines(root: Path, staged: bool, base: str | None = None) -> lis
         else:
             match = _HUNK_RE.match(line)
             if match and current:
+                # --base uses an index scanned at HEAD, including newly added files.
+                if base:
+                    start = int(match.group(3))
+                    count = int(match.group(4) or 1)
+                    changed.append((current, start, start + max(count, 1) - 1))
+                    continue
                 # Pre-edit range: pure deletions have new_count == 0 but still own old lines.
                 old_start = int(match.group(1))
                 old_count = int(match.group(2) or 1)

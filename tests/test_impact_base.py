@@ -48,6 +48,12 @@ class TestImpactBase(unittest.TestCase):
         self.assertEqual(_git_changed_lines(self.root, False), [])
         self.assertEqual(_git_changed_lines(self.root, True), [("a.py", 1, 1)])
 
+    def test_base_reports_head_lines_for_added_file(self):
+        (self.root / "new.py").write_text("def new():\n    return 42\n", encoding="utf-8")
+        self.git("add", "new.py")
+        self.git("commit", "-qm", "new file")
+        self.assertEqual(_git_changed_lines(self.root, False, "base"), [("new.py", 1, 2)])
+
     def test_invalid_base_raises(self):
         with self.assertRaises(RuntimeError):
             _git_changed_lines(self.root, False, "missing-ref")
