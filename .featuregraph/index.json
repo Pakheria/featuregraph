@@ -1,15 +1,15 @@
 {
   "_meta": {
     "generator": "featuregraph",
-    "version": "0.1.0",
-    "total_features": 65,
-    "tree_hash": "1475594c574ba9edffd37636b97eb3577cda2ffc40d9696eecd01d4256d30e68",
+    "version": "0.1.1",
+    "total_features": 77,
+    "tree_hash": "5e5d7a0f9751ebf9ea063a105551460dc0dae013ab6d2fdecd21de8962787984",
     "status": "partial",
-    "total_files": 41,
-    "indexed_files": 41,
+    "total_files": 50,
+    "indexed_files": 50,
     "unindexed_files": 0,
     "unparsed_syntax_errors": 0,
-    "file_level_files": 23,
+    "file_level_files": 31,
     "cycles": 0,
     "duplicate_ids": 0,
     "unresolved_depends": 0,
@@ -134,6 +134,70 @@
         }
       ]
     },
+    "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-CONFTEST-PY": {
+      "name": "File examples/fastapi-react-demo/tests/conftest.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/tests/conftest.py",
+          "lines": [
+            1,
+            6
+          ],
+          "symbol": "conftest.py",
+          "symbol_id": "conftest_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-AUTH-PY": {
+      "name": "File examples/fastapi-react-demo/tests/test_auth.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/tests/test_auth.py",
+          "lines": [
+            1,
+            13
+          ],
+          "symbol": "test_auth.py",
+          "symbol_id": "test_auth_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-BILLING-PY": {
+      "name": "File examples/fastapi-react-demo/tests/test_billing.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/tests/test_billing.py",
+          "lines": [
+            1,
+            14
+          ],
+          "symbol": "test_billing.py",
+          "symbol_id": "test_billing_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-EXAMPLES-FASTAPI-REACT-DEMO-TESTS-TEST-ROUTES-PY": {
+      "name": "File examples/fastapi-react-demo/tests/test_routes.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "examples/fastapi-react-demo/tests/test_routes.py",
+          "lines": [
+            1,
+            21
+          ],
+          "symbol": "test_routes.py",
+          "symbol_id": "test_routes_py",
+          "type": "file"
+        }
+      ]
+    },
     "DEMO-UI-BILLING": {
       "name": "Billing charge button",
       "depends_on": [
@@ -184,14 +248,17 @@
         "SCANNER-01",
         "SCANNER-02",
         "SCANNER-03",
-        "SKILL-01"
+        "SKILL-01",
+        "STATS-01",
+        "STATS-03",
+        "STATS-04"
       ],
       "locations": [
         {
           "file": "featuregraph/cli.py",
           "lines": [
-            213,
-            755
+            263,
+            852
           ],
           "symbol": "main",
           "symbol_id": "main",
@@ -651,6 +718,82 @@
         }
       ]
     },
+    "STATS-01": {
+      "name": "Load index",
+      "called_by": [
+        "CLI-01"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/stats.py",
+          "lines": [
+            33,
+            53
+          ],
+          "symbol": "load_index",
+          "symbol_id": "load_index",
+          "type": "function"
+        }
+      ]
+    },
+    "STATS-02": {
+      "name": "Endpoint helpers",
+      "called_by": [
+        "STATS-03"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/stats.py",
+          "lines": [
+            70,
+            76
+          ],
+          "symbol": "is_endpoint",
+          "symbol_id": "is_endpoint",
+          "type": "function"
+        }
+      ]
+    },
+    "STATS-03": {
+      "name": "Compute statistics",
+      "depends_on": [
+        "JSON_FORMATT-01",
+        "STATS-02"
+      ],
+      "called_by": [
+        "CLI-01"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/stats.py",
+          "lines": [
+            133,
+            180
+          ],
+          "symbol": "compute_stats",
+          "symbol_id": "compute_stats",
+          "type": "function"
+        }
+      ]
+    },
+    "STATS-04": {
+      "name": "Render statistics",
+      "called_by": [
+        "CLI-01"
+      ],
+      "locations": [
+        {
+          "file": "featuregraph/core/stats.py",
+          "lines": [
+            184,
+            215
+          ],
+          "symbol": "render_text",
+          "symbol_id": "render_text",
+          "type": "function"
+        }
+      ]
+    },
     "FILE-FEATUREGRAPH-CORE-TAGS-PY": {
       "name": "File featuregraph/core/tags.py",
       "category": "file_index",
@@ -670,7 +813,8 @@
     "JSON_FORMATT-01": {
       "name": "Jsonformatter",
       "called_by": [
-        "CLI-01"
+        "CLI-01",
+        "STATS-03"
       ],
       "locations": [
         {
@@ -909,7 +1053,7 @@
           "file": "tests/test_cli_json.py",
           "lines": [
             1,
-            123
+            175
           ],
           "symbol": "test_cli_json.py",
           "symbol_id": "test_cli_json_py",
@@ -993,6 +1137,54 @@
           ],
           "symbol": "test_ignored_files.py",
           "symbol_id": "test_ignored_files_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-IMPACT-BASE-PY": {
+      "name": "File tests/test_impact_base.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_impact_base.py",
+          "lines": [
+            1,
+            65
+          ],
+          "symbol": "test_impact_base.py",
+          "symbol_id": "test_impact_base_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-IMPACT-MARKDOWN-PY": {
+      "name": "File tests/test_impact_markdown.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_impact_markdown.py",
+          "lines": [
+            1,
+            159
+          ],
+          "symbol": "test_impact_markdown.py",
+          "symbol_id": "test_impact_markdown_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-JSON-SCHEMAS-PY": {
+      "name": "File tests/test_json_schemas.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_json_schemas.py",
+          "lines": [
+            1,
+            122
+          ],
+          "symbol": "test_json_schemas.py",
+          "symbol_id": "test_json_schemas_py",
           "type": "file"
         }
       ]
@@ -1212,6 +1404,22 @@
           ],
           "symbol": "test_skills.py",
           "symbol_id": "test_skills_py",
+          "type": "file"
+        }
+      ]
+    },
+    "FILE-TESTS-TEST-STATS-PY": {
+      "name": "File tests/test_stats.py",
+      "category": "file_index",
+      "locations": [
+        {
+          "file": "tests/test_stats.py",
+          "lines": [
+            1,
+            379
+          ],
+          "symbol": "test_stats.py",
+          "symbol_id": "test_stats_py",
           "type": "file"
         }
       ]

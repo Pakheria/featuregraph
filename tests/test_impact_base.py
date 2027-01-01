@@ -41,15 +41,25 @@ class TestImpactBase(unittest.TestCase):
         self.assertEqual(_git_changed_lines(self.root, False, "base"), committed)
         self.assertEqual({item[0] for item in _git_changed_lines(self.root, False)}, {"a.py"})
 
+    def test_staged_changes_are_separate_from_base(self):
+        (self.root / "a.py").write_text("staged\n", encoding="utf-8")
+        self.git("add", "a.py")
+        self.assertEqual(_git_changed_lines(self.root, False, "base"), [])
+        self.assertEqual(_git_changed_lines(self.root, False), [])
+        self.assertEqual(_git_changed_lines(self.root, True), [("a.py", 1, 1)])
+
     def test_invalid_base_raises(self):
         with self.assertRaises(RuntimeError):
             _git_changed_lines(self.root, False, "missing-ref")
 
     def test_base_argument_validation(self):
-        for args in (["--base", "base"], ["--diff", "--staged", "--base", "base"]):
+        for args in (
+            ["--base", "base"],
+            ["--diff", "--staged", "--base", "base"],
+            ["--diff", "--base=-bad"],
+            ["--diff", "--base="],
+        ):
             with self.subTest(args=args), patch("sys.argv", ["featuregraph", "impact", *args]):
                 with self.assertRaises(SystemExit) as result:
                     main()
                 self.assertEqual(result.exception.code, 1)
-                
-    
