@@ -78,6 +78,22 @@ def _print_ambiguous(query: str, candidates, as_json: bool):
     sys.exit(1)
 
 
+def _category_matches(category: str, args: argparse.Namespace) -> bool:
+    name = category.casefold()
+    return (not args.category or name in args.category) and name not in args.exclude_category
+
+
+def _filter_index(features: dict, args: argparse.Namespace) -> tuple[dict, dict]:
+    """Use the same categories as scan, even when only the unified index is available."""
+    selected = {}
+    categories = {}
+    for category, group in JSONFormatter.split_by_category(features).items():
+        if _category_matches(category, args):
+            selected.update(group)
+            categories.update(dict.fromkeys(group, category))
+    return selected, categories
+
+
 def _lookup_feature(features: dict, query: str, as_json: bool):
     """Feature ID, qualified symbol ID, or unambiguous bare symbol -> (id, feature)."""
     feat_id = query.upper()
@@ -274,6 +290,16 @@ def main():
     search_parser.add_argument("--json", action="store_true", help="Machine-readable JSON output (for agents/CI)")
     search_parser.add_argument("--force", action="store_true", help="Return results even if the tree changed since scan")
 
+    for lookup in (query_parser, search_parser):
+        lookup.add_argument(
+            "--category", action="append", type=str.casefold, default=[],
+            help="Include only this category (case-insensitive, repeatable)",
+        )
+        lookup.add_argument(
+            "--exclude-category", action="append", type=str.casefold, default=[], metavar="CATEGORY",
+            help="Exclude this category, overriding --category (case-insensitive, repeatable)",
+        )
+
     # Command: impact
     impact_parser = subparsers.add_parser(
         "impact",
@@ -466,9 +492,12 @@ def main():
         except ValueError as exc:
             _fail(f"Error: corrupt index {idx_file}: {exc}. Run 'featuregraph scan'.", args.json, stderr=True)
         features = data.get("features", {})
+        if args.category or args.exclude_category:
+            features, _ = _filter_index(features, args)
         feat_id, feat = _lookup_feature(features, args.feature_id, args.json)
         if not feat:
-            _fail(f"Feature '{args.feature_id.upper()}' not found in index.", args.json)
+            scope = "the selected categories" if args.category or args.exclude_category else "index"
+            _fail(f"Feature '{args.feature_id.upper()}' not found in {scope}.", args.json)
 
         if args.json:
             print(json.dumps({"id": feat_id, **feat}, indent=2))
@@ -510,6 +539,8 @@ def main():
         if cats_dir.is_dir():
             for cat_json in cats_dir.glob("*.json"):
                 cat_name = cat_json.stem
+                if not _category_matches(cat_name, args):
+                    continue
                 try:
                     cat_data = json.loads(cat_json.read_text(encoding="utf-8"))
                 except (OSError, ValueError) as exc:
@@ -530,9 +561,11 @@ def main():
                     args.json,
                     stderr=True,
                 )
-            for fid, fmeta in idx_data.get("features", {}).items():
-                features[fid] = fmeta
-                categories[fid] = fmeta.get("category", "core")
+            features = idx_data.get("features", {})
+            if args.category or args.exclude_category:
+                features, categories = _filter_index(features, args)
+            else:
+                categories = {fid: fmeta.get("category", "core") for fid, fmeta in features.items()}
 
         matched_features = []
         target = query_text.upper() if query_text.upper() in features else None
@@ -576,6 +609,8 @@ def main():
                         lines = loc.get("lines") or [loc.get("start_line", 1), loc.get("end_line", 1)]
                         print(f"      • {loc['file']} #L{lines[0]}-L{lines[1]} ({loc.get('symbol', 'module')})")
             print()
+        elif args.category or args.exclude_category:
+            print(f"No match for '{query_text}' in the selected categories.")
         else:
             print(f"No match for '{query_text}'. Try 'featuregraph scan' or inspect .featuregraph/graph.md.")
 
